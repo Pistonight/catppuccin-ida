@@ -10,7 +10,7 @@ kind of token gets a tag of its own, which theme.css then colours:
 
     token                    tag          theme property
     keyword (if, return)     KEYWORD      line-fg-keyword
-    number, nullptr          NUMBER       line-fg-numlit-in-insn
+    number, nullptr          DNUM         line-fg-numlit-in-data
     string / char            STRING/CHAR  line-fg-strlit-in-insn / charlit-in-insn
     comment                  REGCMT       line-fg-regular-comment
     variable, member         LOCNAME      line-fg-locvar
@@ -39,6 +39,9 @@ import ida_typeinf
 
 from perf import perf
 
+# Kill switch for debugging
+ENABLED = True
+
 ON = ida_lines.SCOLOR_ON
 OFF = ida_lines.SCOLOR_OFF
 ESC = ida_lines.SCOLOR_ESC
@@ -66,7 +69,10 @@ HR_NAMES = (
 
 # Tags we print with
 T_KEYWORD = ida_lines.SCOLOR_KEYWORD
-T_NUMBER = ida_lines.SCOLOR_NUMBER
+# Not SCOLOR_NUMBER: Hex-Rays prints its comments with that tag (HR_COMMENT)
+# and takes a number under it for a comment, which drops the number actions
+# (Decimal, Char, Enum, ...) from the context menu.
+T_NUMBER = ida_lines.SCOLOR_DNUM
 T_STRING = ida_lines.SCOLOR_STRING
 T_CHAR = ida_lines.SCOLOR_CHAR
 T_COMMENT = ida_lines.SCOLOR_REGCMT
@@ -308,7 +314,7 @@ class Retagger:
         self.hooks = None
 
     def start(self):
-        if self.hooks is None and ida_hexrays.init_hexrays_plugin():
+        if ENABLED and self.hooks is None and ida_hexrays.init_hexrays_plugin():
             self.hooks = _HexraysHooks()
             self.hooks.hook()
 

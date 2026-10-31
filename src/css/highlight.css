@@ -148,8 +148,8 @@ CustomIDAMemo[os-dark-theme="true"]
     qproperty-line-fg-dummy-data-name     : ${ctp-r-highlight--listing--line-fg--dummy-data-name};    /* Dummy data name (dword_, off_)                */
     qproperty-line-fg-unknown-name        : ${ctp-r-highlight--listing--line-fg--unknown-name};    /* Regular unknown name                          */
     qproperty-line-fg-dummy-unknown-name  : ${ctp-r-highlight--listing--line-fg--dummy-unknown-name};    /* Dummy unknown name (unk_)                     */
-    qproperty-line-fg-numlit-in-insn      : ${ctp-r-highlight--listing--line-fg--numlit-in-insn};    /* Numeric constant           pc: numbers        */
-    qproperty-line-fg-numlit-in-data      : ${ctp-r-highlight--listing--line-fg--numlit-in-data};    /* Numeric constant in data directive            */
+    qproperty-line-fg-numlit-in-insn      : ${ctp-r-highlight--listing--line-fg--numlit-in-insn};    /* Numeric constant                               */
+    qproperty-line-fg-numlit-in-data      : ${ctp-r-highlight--listing--line-fg--numlit-in-data};    /* Numeric constant in data   pc: numbers        */
     qproperty-line-fg-void-opnd           : ${ctp-r-highlight--listing--line-fg--void-opnd};    /* Void operand                                  */
     qproperty-line-fg-macro               : ${ctp-r-highlight--listing--line-fg--macro};       /* Macro / enum member        pc: LODWORD, BYTE1 */
 

@@ -395,8 +395,8 @@ roles:
         dummy-data-name: d-constant  # Dummy data name (dword_, off_)
         unknown-name: d-constant  # Regular unknown name
         dummy-unknown-name: d-constant  # Dummy unknown name (unk_)
-        numlit-in-insn: d-constant  # Numeric constant (pseudocode: numbers)
-        numlit-in-data: d-constant  # Numeric constant in data directive
+        numlit-in-insn: d-constant  # Numeric constant
+        numlit-in-data: d-constant  # Numeric constant in data directive (pseudocode: numbers)
         void-opnd: d-constant  # Void operand
         macro: d-macro  # Macro / enum member (pseudocode: LODWORD, BYTE1)
         # Strings
