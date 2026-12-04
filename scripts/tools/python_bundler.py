@@ -8,8 +8,11 @@ dependency order; imports of local modules are dropped and all other
 top-level imports are hoisted to the top.
 
 Rules for the modules, so the flattened file behaves like the modules did:
-- import local modules as `from module import name` (`from ida.chrome import
-  Chrome`), never `import module` or `from package import module`
+- import local modules as `from module import name`, absolute (`from
+  ida.chrome import Chrome`) or relative to the importing module (`from
+  .chrome import Chrome` in ida/hexrays.py, `from ..perf import perf`);
+  never `import module` or `from package import module`
+- relative imports must name a local module
 - top-level names must be unique across all bundled modules
 """
 
@@ -64,8 +67,24 @@ def _defined_names(tree):
     return names
 
 
+def _absolute(importer, node, where):
+    """The module a `from ... import` in module `importer` names, as an
+    absolute dotted name ("" for the entry point's folder itself, as in
+    `from . import x`). Relative imports count from the importer's package:
+    `..perf` in `ida.chrome` is `perf`."""
+    if node.level == 0:
+        return node.module
+    package = importer.split(".")[:-1]
+    up = node.level - 1
+    if up > len(package):
+        raise ScriptError("%s:%d: relative import goes above the entry point's folder"
+                          % (where, node.lineno))
+    parts = package[:len(package) - up] + ([node.module] if node.module else [])
+    return ".".join(parts)
+
+
 class _Module:
-    def __init__(self, path, is_local, is_package, missing_hint):
+    def __init__(self, name, path, is_local, is_package, missing_hint):
         self.path = path
         self.source = path.read_text(encoding="utf-8")
         self.lines = self.source.splitlines()
@@ -92,21 +111,25 @@ class _Module:
                 self.imports.append(self._text(node))
                 self._drop(node)
             elif isinstance(node, ast.ImportFrom):
-                local = node.level == 0 and is_local(node.module)
-                if node.level == 0 and is_package(node.module):
+                module = _absolute(name, node, where)
+                local = is_local(module)
+                if is_package(module):
                     raise ScriptError("%s:%d: import names from a module, not modules from `%s`"
-                                      % (where, node.lineno, node.module))
-                if node.level == 0 and node.module and not local:
-                    hint = missing_hint(node.module)
+                                      % (where, node.lineno, module or "."))
+                if module and not local:
+                    hint = missing_hint(module)
                     if hint:
                         raise ScriptError("%s:%d: %s" % (where, node.lineno, hint))
+                    if node.level:
+                        raise ScriptError("%s:%d: relative import of `%s`, which is not a local module"
+                                          % (where, node.lineno, module))
                 if local:
                     names = [a.name for a in node.names]
                     if "*" in names or any(a.asname for a in node.names):
                         raise ScriptError("%s:%d: no `*` or `as` when importing local modules"
                                           % (where, node.lineno))
-                    self.deps.append(node.module)
-                    self.local_imports.append((node.module, names, node.lineno))
+                    self.deps.append(module)
+                    self.local_imports.append((module, names, node.lineno))
                 else:
                     self.imports.append(self._text(node))
                 self._drop(node)
@@ -142,7 +165,7 @@ def bundle_python_modules(entry_point: Path, header: str="",
         return name is not None and module_path(name).is_file()
 
     def is_package(name):
-        return name is not None and folder.joinpath(*name.split(".")).is_dir()
+        return name is not None and folder.joinpath(*name.split(".") if name else ()).is_dir()
 
     entry = entry_point.stem
     modules, order = {}, []
@@ -153,8 +176,8 @@ def bundle_python_modules(entry_point: Path, header: str="",
         if name in visiting:
             raise ScriptError("import cycle through %s" % rel(module_path(name)))
         visiting.add(name)
-        mod = _Module(entry_point if name == entry else module_path(name), is_local, is_package,
-                      missing_hint)
+        mod = _Module(name, entry_point if name == entry else module_path(name), is_local,
+                      is_package, missing_hint)
         for dep in mod.deps:
             collect(dep, visiting)
         visiting.discard(name)

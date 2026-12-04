@@ -48,7 +48,6 @@ IDA_DUMP_SCRIPT = ROOT / "scripts" / "ida" / "dump_icons.py"
 DIST_IDA = DIST / "catppuccin-ida"
 # DIST_IDA's contents, zipped (from package)
 DIST_IDA_ZIP = DIST / "catppuccin-ida.zip"
-DIST_PLUGIN = DIST_IDA / "plugins" / "catppuccin.py"
 DIST_THEME = DIST_IDA / "themes" / "catppuccin"
 THEME_CSS = DIST_THEME / "theme.css"
 ICONS_DIR = DIST_THEME / "icons"
@@ -83,11 +82,6 @@ def rel(path: str | Path):
 def file_url(path: str | Path):
     """A file:/// URL for `path`, which terminals can open with a click."""
     return Path(path).resolve().as_uri()
-
-
-def src_module(name: str):
-    """src/<name>.py"""
-    return SRC / (name + ".py")
 
 
 def modifier_file(name: str):

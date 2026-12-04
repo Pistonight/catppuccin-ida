@@ -37,7 +37,7 @@ import ida_nalt
 import ida_name
 import ida_typeinf
 
-from perf import perf
+from ..common.perf import perf
 
 # Kill switch for debugging
 ENABLED = True

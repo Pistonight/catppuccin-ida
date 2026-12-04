@@ -9,7 +9,7 @@ import time
 import ida_kernwin
 from PySide6.QtCore import QTimer
 
-from ida.icon_meta_gen import ACTION_ICONS, UNNAMED_ICONS
+from .icon_meta_gen import ACTION_ICONS, UNNAMED_ICONS
 
 # IDA changes some actions' icons at runtime (SetDirection up/down, the
 # Analysis indicator, the Windows menu's WindowActivate<n>), so every action is

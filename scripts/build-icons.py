@@ -7,11 +7,11 @@ Build the theme's icons into dist.
 Colours come from the config file (common.paths.CONFIG_FILE).
 
 - Arrows: arrow-{up,down,left,right}[-<state>].svg for every state in
-  roles.arrows (`normal` has no suffix), used by src/css/icons_arrow.css
+  icon-colors.arrows (`normal` has no suffix), used by src/css/icons_arrow.css
   and the plugin's nav band buttons.
 - Check box / radio / menu marks: checkbox-checked, checkbox-indeterminate,
   radio-checked, menu-checked and menu-selected.svg, coloured by
-  roles.indicators, used by src/css/icons_indicator.css.
+  icon-colors.indicators, used by src/css/icons_indicator.css.
 - IDA's icons: themes/catppuccin/<path> for every entry of the icon config's
   `icons` section (common.paths.ICON_CONFIG_FILE), keyed by the path in
   src/ida/icon_meta.yaml (from dump-icons); the plugin sets them on IDA's
@@ -32,7 +32,7 @@ import yaml
 
 # pyright: reportImplicitRelativeImport=false
 from common.codicons import BADGE_CX, BADGE_CY, BADGE_GAP_R, BADGE_R, icon_body, svg_body
-from common.config import HEX_RE, ICONS, colors, definitions, load_config, resolve, roles
+from common.config import HEX_RE, ICON_COLORS, colors, definitions, load_config, resolve, roles
 from common.errors import ScriptError, run
 from common.icon_meta import load_icon_meta
 from common.paths import (CODICON_PREVIEW, CONFIG_FILE, DIST_THEME, ICON_CONFIG_FILE, ICON_META_FILE,
@@ -58,7 +58,7 @@ ARROW_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" vie
 ARROW_NORMAL_STATE = "normal"
 
 # Check box / radio button marks, drawn into the 12px indicators: file name ->
-# (role in roles.indicators, shape). Strokes are thicker than codicons' so
+# (role in icon-colors.indicators, shape). Strokes are thicker than codicons' so
 # they stay legible that small.
 INDICATORS = {
     "checkbox-checked": ("check", '<path d="M3.5 8.5L6.5 11.5L12.5 4.5" fill="none" stroke="%s" '
@@ -110,8 +110,8 @@ def _resolved(ref, color_values, definition_values, where, config_file):
 def icon_colors(config, color_values, definition_values):
     """{role name: resolved colour} for the icon roles, e.g. {"arrows--hover": "#cdd6f4"}."""
     out = {}
-    for name, ref in roles(config, color_values, definition_values, ICONS):
-        where = "roles." + name.replace("--", ".")
+    for name, ref in roles(config, color_values, definition_values, ICON_COLORS):
+        where = ICON_COLORS + "." + name.replace("--", ".")
         out[name] = _resolved(ref, color_values, definition_values, where, CONFIG_FILE)
     return out
 
@@ -120,7 +120,7 @@ def build_arrow_icons(icon_roles):
     prefix = "arrows--"
     states = {name[len(prefix):]: value for name, value in icon_roles.items() if name.startswith(prefix)}
     if ARROW_NORMAL_STATE not in states:
-        raise ScriptError("%s: missing roles.arrows.%s" % (rel(CONFIG_FILE), ARROW_NORMAL_STATE))
+        raise ScriptError("%s: missing %s.arrows.%s" % (rel(CONFIG_FILE), ICON_COLORS, ARROW_NORMAL_STATE))
     ICONS_DIR.mkdir(parents=True, exist_ok=True)
     written = 0
     for state, color in states.items():
@@ -137,7 +137,7 @@ def build_indicator_icons(icon_roles):
     for name, (role, shape) in INDICATORS.items():
         key = "indicators--" + role
         if key not in icon_roles:
-            raise ScriptError("%s: missing roles.indicators.%s" % (rel(CONFIG_FILE), role))
+            raise ScriptError("%s: missing %s.indicators.%s" % (rel(CONFIG_FILE), ICON_COLORS, role))
         (ICONS_DIR / (name + ".svg")).write_text(INDICATOR_SVG % (shape % icon_roles[key]),
                                                  encoding="utf-8", newline="\n")
     print("built %d indicator icons in %s" % (len(INDICATORS), rel(ICONS_DIR)))

@@ -105,9 +105,10 @@ Rules enforced by `./x check-css`:
 - No `${` inside a CSS comment: IDA's preprocessor expands it there too and
   fails on undefined names.
 
-Role namespaces not meant for CSS are listed in `ROLE_TARGETS`
-(`scripts/common/config.py`): `titlebar` goes to `src/color_gen.py` for the
-plugin, `arrows` to the arrow icons. Everything else is CSS.
+Colours not meant for CSS have their own sections, with the same rules as
+`roles`: `python-colors` goes to `src/color_gen.py` for the plugin (e.g.
+`titlebar.caption` is `TITLEBAR__CAPTION`), `icon-colors` to the generated
+arrow and indicator icons. Only `roles` is CSS.
 
 The generated definitions block goes first in `theme.css` (with
 `@importtheme "_base";`), then `src/styles.txt` files. `theme.css` sets no
@@ -169,7 +170,7 @@ The generated definitions block goes first in `theme.css` (with
   Codicons are 16x16; a few use a 24 grid and are scaled.
 - IDA's own icons are 32x32 SVGs drawn at 16px; previews show 16px and 64px.
 - Arrow icons (combo boxes, menus, trees, nav band) are generated from
-  `roles.arrows`; Qt draws these black unless every arrow sub-control has an image.
+  `icon-colors.arrows`; Qt draws these black unless every arrow sub-control has an image.
 - Action icons only reach menus and the toolbar. Window icons, dock
   headers, Windows-menu entries and list rows come from IDA's icon table, and
   some icons load straight from other resources (`:/IDAG/resources/widgets/`,
@@ -213,7 +214,8 @@ The generated definitions block goes first in `theme.css` (with
 `./x build-py` inlines `src/main_ida.py` and the `src/` modules it imports into one
 file (via `scripts/tools/python_bundler.py`). Module names are rooted at
 `src/` (`src/ida/chrome.py` is `ida.chrome`). Rules: import src modules as
-`from module import name`, e.g. `from ida.chrome import Chrome` (never
+`from module import name`, absolute (`from ida.chrome import Chrome`) or
+relative (`from .chrome import Chrome`) (never
 `import module` or `from ida import chrome`); top-level names unique across modules; `*_gen` modules are
 generated and must exist (run `build-css`). The plugin is `PLUGIN_FIX` (loads
 at IDA startup) and does nothing unless the catppuccin theme is active

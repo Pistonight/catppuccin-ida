@@ -15,19 +15,13 @@ import re
 
 import yaml
 
-from common.errors import ScriptError
-from common.paths import CONFIG_FILE, rel
+from .errors import ScriptError
+from .paths import CONFIG_FILE, rel
 
-# Which build consumes each top-level role namespace; any namespace not listed
-# here is for the CSS (ctp-r-* in the theme).
-CSS = "css"
-PYTHON = "python"   # the plugin, via src/color_gen.py (scripts/build-css.py)
-ICONS = "icons"     # generated SVGs (scripts/build-icons.py)
-ROLE_TARGETS = {
-    "titlebar": PYTHON,
-    "arrows": ICONS,
-    "indicators": ICONS,
-}
+# Config sections holding roles, one per build that uses them
+CSS_ROLES = "roles"                # the CSS (ctp-r-* in the theme)
+PYTHON_COLORS = "python-colors"    # the plugin, via src/color_gen.py (scripts/build-css.py)
+ICON_COLORS = "icon-colors"        # generated SVGs (scripts/build-icons.py)
 
 NAME_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
@@ -51,7 +45,7 @@ def load_config():
         data = yaml.safe_load(f)
     if not isinstance(data, dict):
         _fail("expected a mapping at the top level")
-    for section in ("palette", "tints", "definitions", "roles"):
+    for section in ("palette", "tints", "definitions", CSS_ROLES, PYTHON_COLORS, ICON_COLORS):
         if not isinstance(data.get(section), dict):
             _fail("missing section `%s`" % section)
     return data
@@ -121,27 +115,26 @@ def definitions(config, color_values):
     return out
 
 
-def roles(config, color_values, definition_values, target=CSS):
-    """Roles for one build target (see ROLE_TARGETS), in file order:
-    [(name, reference)], name joined with `--`."""
+def roles(config, color_values, definition_values, section=CSS_ROLES):
+    """The roles in one config section (CSS_ROLES, PYTHON_COLORS or
+    ICON_COLORS), in file order: [(name, reference)], name joined with `--`
+    and without the section."""
     known = {"c": color_values, "d": definition_values}
     out = []
 
     def walk(node, path):
         for key, value in node.items():
-            _check_name(key, "roles." + ".".join(path) if path else "roles")
+            _check_name(key, ".".join([section] + path))
             here = path + [key]
             if isinstance(value, dict):
                 walk(value, here)
             else:
-                _check_ref(value, ("c", "d"), known, "roles." + ".".join(here))
+                _check_ref(value, ("c", "d"), known, ".".join([section] + here))
                 out.append(("--".join(here), value))
 
-    for key, value in config["roles"].items():
-        if ROLE_TARGETS.get(key, CSS) != target:
-            continue
+    for key, value in config[section].items():
         if not isinstance(value, dict):
-            _fail("roles.%s: expected a namespace" % key)
+            _fail("%s.%s: expected a namespace" % (section, key))
         walk({key: value}, [])
     return out
 

@@ -20,7 +20,7 @@ from PySide6.QtCore import QEvent, QObject, QSize, QTimer
 from PySide6.QtGui import QIcon, QImage
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QStyledItemDelegate
 
-from perf import perf
+from ..common.perf import perf
 
 FINGERPRINT_SIZE = QSize(16, 16)
 TABLE_SLICE_MS = 8           # longest a slice of a lookup table build may block the UI
