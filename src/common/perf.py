@@ -26,7 +26,7 @@ class Perf:
         self.timer = None
 
     @contextmanager
-    def measure(self, name, report=False):
+    def measure(self, name: str, report: bool=False):
         """Time the block under `name`; `report` also prints it right away (startup steps)."""
         if not PERF_ENABLED:
             yield

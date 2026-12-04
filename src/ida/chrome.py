@@ -23,13 +23,14 @@ from PySide6.QtCore import QObject, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QAbstractButton, QApplication
 
-from color_gen import TITLEBAR__BORDER, TITLEBAR__CAPTION, TITLEBAR__TEXT
-from ida.chrome_action_icons import ActionIcons
-from ida.chrome_faded_disabled_icons import install_faded_disabled_icons
-from ida.chrome_icon_resources import IconResources
-from ida.chrome_icon_swap import IconSwap
-from ida.chrome_window_icons import WindowIcons
-from perf import perf
+from ..common.color_gen import TITLEBAR__BORDER, TITLEBAR__CAPTION, TITLEBAR__TEXT
+from ..common.perf import perf
+
+from .chrome_action_icons import ActionIcons
+from .chrome_faded_disabled_icons import install_faded_disabled_icons
+from .chrome_icon_resources import IconResources
+from .chrome_icon_swap import IconSwap
+from .chrome_window_icons import WindowIcons
 
 DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 DWMWA_BORDER_COLOR = 34
@@ -114,9 +115,11 @@ class Chrome(QObject):
             with perf.measure("refresh: window icons"):
                 self.window_icons.refresh()
 
-    def _set_dwm(self, hwnd, attr, value):
+    def _set_dwm(self, hwnd: int, attr: int, value: int) -> bool:
         v = ctypes.c_int(value)
-        return self.dwm.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(v), ctypes.sizeof(v)) == 0
+        if self.dwm is None:
+            return False
+        return int(self.dwm.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(v), ctypes.sizeof(v))) == 0  # pyright: ignore[reportAny]
 
     def _style_title_bar(self, w):
         if self.dwm is None:

@@ -1,0 +1,16 @@
+{
+    "IDAMetadataDescriptorVersion": 1,
+    "plugin": {
+        "name": "catppuccin-ida",
+        "version": "0.0.0",
+        "entryPoint": "catppuccin_ida.py",
+        "urls": {
+            "repository": "https://github.com/Pistonight/catppuccin-ida"
+        },
+        "authors": [ { "name": "Pistonight" } ],
+        "description": "Catppuccin theme",
+        "idaVersions": ">=9.4",
+        "license": "MIT",
+        "requiresPython": ">=3.14"
+    }
+}

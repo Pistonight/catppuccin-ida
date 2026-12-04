@@ -1,5 +1,7 @@
 # catppuccin-ida
 
+![slop](https://img.shields.io/badge/slop-92%25-blue)
+
 My Custom Catppuccin Theme for IDA, matching
 [my Nvim syntax coloring scheme](https://github.com/Pistonite/shaft/blob/main/packages/registry/src/packages/nvim/config/lua/config/theme.lua).
 
@@ -14,13 +16,13 @@ Scripts have been converted to non slop;
 
 ## Requirements
 
-IDA 9.x with IDAPython
+IDA 9.4 with IDAPython
 
 ## Installation
 
 To install the out-of-box plugin package with prebuilt icons and predefined colors:
 - Download from GitHub release and extract the archive.
-- Copy `plugins/catppuccin.py` to the plugins directory (`%APPDATA\Hex-Rays\IDA Pro\plugins`).
+- Copy `plugins/catppuccin/` to the plugins directory (`%APPDATA\Hex-Rays\IDA Pro\plugins`).
 - Copy `themes/catppuccin/` to the themes directory (`%APPDATA\Hex-Rays\IDA Pro\themes`).
 - Select `Options` > `Colors...` and change the theme to `catppuccin`.
 - Restart IDA so the plugin loads, to patch more colors in the UI. The

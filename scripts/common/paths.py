@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from common.errors import ScriptError
+from .errors import ScriptError
 
 # --------------------------------------------------------------------------
 # Repository
@@ -30,7 +30,7 @@ STYLES_LIST = SRC / "styles.txt"
 # Badge overlays, from extract-modifiers (modifier_file())
 MODIFIERS_DIR = SRC / "icons"
 # Generated plugin modules
-COLOR_GEN = SRC / "color_gen.py"
+COLOR_GEN = SRC / "common" / "color_gen.py"
 # The icons IDA's actions show (from dump-icons), and the part the plugin needs
 ICON_META_FILE = SRC / "ida" / "icon_meta.yaml"
 ICON_META_GEN = SRC / "ida" / "icon_meta_gen.py"
@@ -48,17 +48,10 @@ IDA_DUMP_SCRIPT = ROOT / "scripts" / "ida" / "dump_icons.py"
 DIST_IDA = DIST / "catppuccin-ida"
 # DIST_IDA's contents, zipped (from package)
 DIST_IDA_ZIP = DIST / "catppuccin-ida.zip"
-DIST_PLUGIN = DIST_IDA / "plugins" / "catppuccin.py"
 DIST_THEME = DIST_IDA / "themes" / "catppuccin"
 THEME_CSS = DIST_THEME / "theme.css"
 ICONS_DIR = DIST_THEME / "icons"
 RENDER_ICONS_PAGE = DIST / "test_icons.html"
-
-# Installed items, relative to both DIST_IDA and the IDA user directory
-INSTALL_ITEMS = [
-    Path("plugins", "catppuccin.py"),
-    Path("themes", "catppuccin"),
-]
 
 # --------------------------------------------------------------------------
 # Cache
@@ -73,29 +66,24 @@ IDA_ICON_TEST_PAGE = CACHE / "ida_icon_test.html"
 DUMP_ICONS_WORK_DIR = CACHE / "dump-icons"
 
 
-def rel(path):
+def rel(path: str | Path):
     """`path` relative to the repository root, with forward slashes (as is if
     it is outside the repository)."""
     path = Path(path)
     return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
 
 
-def file_url(path):
+def file_url(path: str | Path):
     """A file:/// URL for `path`, which terminals can open with a click."""
     return Path(path).resolve().as_uri()
 
 
-def src_module(name):
-    """src/<name>.py"""
-    return SRC / (name + ".py")
-
-
-def modifier_file(name):
+def modifier_file(name: str):
     """src/icons/modifier-<name>.svg"""
     return MODIFIERS_DIR / ("modifier-%s.svg" % name)
 
 
-def codicon_file(name):
+def codicon_file(name: str):
     """The SVG of the codicon `name`; raises ScriptError if there is none."""
     path = CODICONS_DIR / (name + ".svg")
     if not CODICONS_DIR.is_dir():
@@ -252,14 +240,3 @@ def default_ida_user_dir():
     if not appdata:
         raise ScriptError("APPDATA is not set; pass the IDA user directory explicitly")
     return Path(appdata, "Hex-Rays", "IDA Pro")
-
-
-def ida_user_dir(argv, script):
-    """The IDA user directory from the command line (`./x <script> [dir]`),
-    or the default: %APPDATA%\\Hex-Rays\\IDA Pro, or ~/.idapro."""
-    if len(argv) > 2:
-        raise ScriptError("usage: ./x %s [ida user dir]" % script)
-    path = Path(argv[1]).resolve() if len(argv) == 2 else default_ida_user_dir()
-    if not path.is_dir():
-        raise ScriptError("%s does not exist (is IDA installed? or pass the directory)" % path)
-    return path

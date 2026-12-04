@@ -22,18 +22,17 @@ A shell script `scripts/<name>` (no extension, for `./x`) or
 scripts are picked up automatically. Several scripts can be
 chained, `./x clean build install`: they run in order and
 stop at the first failure; an argument that names a script starts the next
-step, any other goes to the script before it. `task` targets in
-Taskfile.yml chain them.
+step, any other goes to the script before it.
 
 | Command | Does |
 |---|---|
 | `./x setup-ida` | writes `.venv/.../ida.pth` (so editors see `ida_*`) for the IDA install from `ida_dir()` (`scripts/common/paths.py`): `Paths.ida-install-dir` in `%APPDATA%\Hex-Rays\IDA Pro\ida-config.json` if set; else `.cache/IDA_LOCATION.txt` if usable; else the highest `C:\Program Files\IDA Professional <ver>`; else it asks and records the answer in `.cache/IDA_LOCATION.txt`. Scripts that need IDA call it themselves |
 | `./x check-css` | validates `src/css/` against `config.yaml` (rules below) |
-| `./x build-css` | `dist/catppuccin-ida/themes/catppuccin/theme.css` and `src/color_gen.py` |
+| `./x build-css` | `dist/catppuccin-ida/themes/catppuccin/theme.css` and `src/common/color_gen.py` |
 | `./x build-icons` | `dist/catppuccin-ida/themes/catppuccin/icons/` (arrows, indicators), `themes/catppuccin/<path>` for each entry of `config-icons-ida.yaml` `icons` (warns about `icon_meta.yaml` icons with no entry), `src/ida/icon_meta_gen.py` and `.cache/ida_codicon.html` preview |
-| `./x build-py` | bundles `src/*.py` into `dist/catppuccin-ida/plugins/catppuccin.py` (needs `build-css` and `build-icons` first, for the `*_gen.py`) |
-| `./x package` | zips the contents of `dist/catppuccin-ida/` into `dist/catppuccin-ida.zip` (unpacks into an IDA user dir) |
-| `./x install [dir]` / `./x uninstall [dir]` | copy/remove `dist/catppuccin-ida/` into IDA's user dir (default `%APPDATA%\Hex-Rays\IDA Pro`) |
+| `./x build-plugin` | `dist/catppuccin-ida/plugins/catppuccin/`: `catppuccin_ida_gui.py` (`src/catppuccin_ida_gui.py` bundled with the `src/` modules it imports), `catppuccin_ida.py` (copied) and `ida-plugin.json` (the root one, with `version` from `VERSION`). Needs `build-css` and `build-icons` first, for the `*_gen.py` |
+| `./x package` | zips the contents of `dist/catppuccin-ida/` into `dist/catppuccin-ida-v<VERSION>.zip` (unpacks into an IDA user dir) |
+| `./x install [dir]` / `./x uninstall [dir]` | copy/remove `themes/catppuccin/` and `plugins/catppuccin/` from `dist/catppuccin-ida/` into IDA's user dir (default `%APPDATA%\Hex-Rays\IDA Pro`); both also remove the old single-file `plugins/catppuccin.py` |
 | `./x dump-icons` | runs IDA headless (plugin off, `CATPPUCCIN_DISABLE=1`) to write the icons IDA's actions show to `src/ida/icon_meta.yaml` (and resource copies to `.cache/ida-icon-dump/`) |
 | `./x extract-modifiers` | regenerates `src/icons/modifier-*.svg` from codicon badges |
 | `./x setup` | `scripts/setup` / `scripts/setup.ps1`: `pnpm install` and `uv sync` |
@@ -41,18 +40,31 @@ Taskfile.yml chain them.
 | `./x test-icons-ida` | `.cache/ida_icon_test.html`: every icon in `src/ida/icon_meta.yaml`, original (`.cache/ida-icon-dump/svg/`) vs themed (`dist/.../themes/catppuccin/<path>`) behind an always-visible toggle (T); hover shows the theme path, tiles list the actions; red block = missing from the build, empty original = mapped by action. Run after `build` and `dump-icons` |
 | `./x render-icons <folder>` | HTML preview of every SVG under a folder (`dist/test_icons.html`) |
 
-Full build: `./x build` (`scripts/build` / `build.ps1`) runs `check-css`, `build-css`, `build-icons`, `build-py`; it stops at the first failure.
+Full build: `./x build` (`scripts/build` / `build.ps1`) runs `check-css`, `build-css`, `build-icons`, `build-plugin`, `package`; it stops at the first failure.
+
+The version is in `VERSION` (read by `load_version()` in
+`scripts/common/config.py`). `build-plugin` writes it into the built
+`ida-plugin.json`, and `package` puts it in the zip's name. The `version` in
+the root `ida-plugin.json` and in `pyproject.toml` are placeholders (`0.0.0`).
 
 ## Layout
 
 ```
-config.yaml              colours: palette, tints, definitions, roles
+VERSION                  the theme's version (see "Commands")
+ida-plugin.json          IDA plugin manifest; build-plugin fills in the version
+config.yaml              colours: palette, tints, definitions, roles (CSS),
+                         python-colors (plugin), icon-colors (generated icons)
 config-icons-ida.yaml    `icons`: icon path (from src/ida/icon_meta.yaml, or extra/<name>.svg) -> codicon base,
                          colour, modifier; `windows`: dock window title -> icon path;
                          `actions`: action name -> icon path (overrides)
 src/
-  main_ida.py            IDA plugin entry (PLUGIN_ENTRY); merges the parts below
-  ida/                   IDA plugin modules, imported as `ida.<name>`
+  catppuccin_ida.py      IDA plugin entry (PLUGIN_ENTRY), copied as is: a stub that skips when
+                         there is no GUI or CATPPUCCIN_DISABLE=1, else imports catppuccin_ida_gui
+  catppuccin_ida_gui.py  the plugin itself (Catppuccin); bundled with the modules below
+  common/
+    perf.py              timings printed to IDA's output (PERF_ENABLED)
+    color_gen.py         GENERATED (gitignored) colours for the plugin, from `python-colors`
+  ida/                   IDA plugin modules (`src/ida/chrome.py` is `ida.chrome`)
     hexrays.py           re-tags Hex-Rays pseudocode (see "Pseudocode")
     chrome.py            Windows title bars, nav band arrows
     chrome_icon_resources.py  IconResources: IDA's icon resources by path, the theme's versions
@@ -61,9 +73,6 @@ src/
     chrome_window_icons.py    WindowIcons: dock window icons by title, header buttons by tooltip
     chrome_faded_disabled_icons.py  FadedDisabledIcons: disabled icons faded, not greyed
     icon_meta.yaml       icons IDA's actions show (from dump-icons); icon_meta_gen.py is built from it
-    old_chrome_icon_hack.py  IDA 9.3 list row / dock window icon swaps; not imported, kept for reference
-  perf.py                timings printed to IDA's output (PERF_ENABLED)
-  color_gen.py           GENERATED (gitignored) colours for the plugin
   css/                   theme CSS sources, bundled in src/styles.txt order
     widgets.css          Qt widgets
     highlight.css        syntax colours (listing, xrefs, output, script editor)
@@ -79,7 +88,8 @@ scripts/
                          css_bundler.py: bundle_css_files(list_txt), paths relative to the txt
   ida/                   scripts that run *inside* IDA (not ./x commands)
 dist/                    build output, one folder per target
-  catppuccin-ida/        the IDA build; mirrors IDA's user dir (plugins/, themes/catppuccin/)
+  catppuccin-ida/        the IDA build; mirrors IDA's user dir (plugins/catppuccin/, themes/catppuccin/)
+  catppuccin-ida-v<VERSION>.zip  catppuccin-ida/ zipped (from package)
 .cache/                  local state and previews (gitignored)
 node_modules/            @vscode/codicons (pnpm)
 ```
@@ -105,9 +115,10 @@ Rules enforced by `./x check-css`:
 - No `${` inside a CSS comment: IDA's preprocessor expands it there too and
   fails on undefined names.
 
-Role namespaces not meant for CSS are listed in `ROLE_TARGETS`
-(`scripts/common/config.py`): `titlebar` goes to `src/color_gen.py` for the
-plugin, `arrows` to the arrow icons. Everything else is CSS.
+Colours not meant for CSS have their own sections, with the same rules as
+`roles`: `python-colors` goes to `src/common/color_gen.py` for the plugin (e.g.
+`titlebar.caption` is `TITLEBAR__CAPTION`), `icon-colors` to the generated
+arrow and indicator icons. Only `roles` is CSS.
 
 The generated definitions block goes first in `theme.css` (with
 `@importtheme "_base";`), then `src/styles.txt` files. `theme.css` sets no
@@ -169,13 +180,13 @@ The generated definitions block goes first in `theme.css` (with
   Codicons are 16x16; a few use a 24 grid and are scaled.
 - IDA's own icons are 32x32 SVGs drawn at 16px; previews show 16px and 64px.
 - Arrow icons (combo boxes, menus, trees, nav band) are generated from
-  `roles.arrows`; Qt draws these black unless every arrow sub-control has an image.
+  `icon-colors.arrows`; Qt draws these black unless every arrow sub-control has an image.
 - Action icons only reach menus and the toolbar. Window icons, dock
   headers, Windows-menu entries and list rows come from IDA's icon table, and
   some icons load straight from other resources (`:/IDAG/resources/widgets/`,
   e.g. Local Types rows). The 9.3 plugin swapped list row icons at runtime
-  (`_IconSwap`, now in `src/ida/old_chrome_icon_hack.py` and not loaded, via a
-  replacement item delegate),
+  (`_IconSwap`, in the removed `src/ida/old_chrome_icon_hack.py`, see git
+  history; via a replacement item delegate),
   recognising originals by their exact pixels: it maps
   `icons/menu/<Name>.svg` to `:/IDAG/resources/menu/<Name>.svg` and
   `icons/swapped/<path>.svg` to `:/<path>.svg`. The latter come from the
@@ -210,14 +221,32 @@ The generated definitions block goes first in `theme.css` (with
 
 ## Plugin
 
-`./x build-py` inlines `src/main_ida.py` and the `src/` modules it imports into one
-file (via `scripts/tools/python_bundler.py`). Module names are rooted at
-`src/` (`src/ida/chrome.py` is `ida.chrome`). Rules: import src modules as
-`from module import name`, e.g. `from ida.chrome import Chrome` (never
-`import module` or `from ida import chrome`); top-level names unique across modules; `*_gen` modules are
-generated and must exist (run `build-css`). The plugin is `PLUGIN_FIX` (loads
-at IDA startup) and does nothing unless the catppuccin theme is active
-(detected from the theme's icon paths in the app style sheet).
+The plugin is two files in `plugins/catppuccin/`, next to `ida-plugin.json`
+(whose `entryPoint` is `catppuccin_ida.py`):
+
+- `catppuccin_ida.py` is copied as is. Its `PLUGIN_ENTRY()` returns a stub
+  that skips when IDA has no GUI (text mode, idalib: PySide6 refuses to
+  import there) or `CATPPUCCIN_DISABLE=1` is set. Otherwise it imports
+  `Catppuccin` from `catppuccin_ida_gui`. That import is inside the function,
+  so the bundler does not follow it; keep this file free of `src/` imports.
+- `catppuccin_ida_gui.py` is `src/catppuccin_ida_gui.py` with every `src/`
+  module it imports inlined (`./x build-plugin`, via
+  `scripts/tools/python_bundler.py`).
+
+Bundler rules, so the single file behaves like the modules did:
+- Module names start at `src/` (`src/ida/chrome.py` is `ida.chrome`).
+- Import `src/` modules as `from module import name`, relative (`from
+  ..common.perf import perf`, as `src/` does) or absolute (`from ida.chrome
+  import Chrome`). Never `import module` or `from ida import chrome`.
+- Only top-level imports are followed. An import of a `src/` module inside a
+  function, class, `if` or `try` is left as is and fails in IDA.
+- Top-level names must be unique across all bundled modules.
+- `*_gen` modules are generated and must exist (run `build-css` and
+  `build-icons`).
+
+The plugin is `PLUGIN_FIX` (loads at IDA startup) and does nothing unless
+the catppuccin theme is active (detected from the theme's icon paths in the
+app style sheet).
 
 Pseudocode: Hex-Rays reuses colour tags (keywords and numbers share one,
 members and operators share one, function names and globals share one, a

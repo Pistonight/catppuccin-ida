@@ -1,6 +1,5 @@
 #!/bin/sh
-# ./x clean: delete dist/, .cache/, .venv/, every __pycache__/ under src/
-# and scripts/, and node_modules/ (via pnpm clean).
+# cleans output
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 if [ $# -gt 0 ]; then

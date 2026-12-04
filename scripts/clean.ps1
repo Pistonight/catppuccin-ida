@@ -1,5 +1,4 @@
-# ./x.ps1 clean: delete dist/, .cache/, .venv/, every __pycache__/ under src/
-# and scripts/, and node_modules/ (via pnpm clean).
+# cleans output
 $root = Split-Path $PSScriptRoot -Parent
 
 if ($args.Count -gt 0) {

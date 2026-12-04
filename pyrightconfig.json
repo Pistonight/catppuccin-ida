@@ -1,0 +1,10 @@
+{
+    "include": ["src", "scripts"],
+    "exclude": ["src/ida/old_chrome_icon_hack.py", "**/__pycache__"],
+    "pythonVersion": "3.14",
+    "venvPath": ".",
+    "venv": ".venv",
+    "reportUnusedCallResult": "none",
+    "reportExplicitAny": "none",
+    "reportMissingTypeStubs": "none"
+}

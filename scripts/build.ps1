@@ -1,5 +1,4 @@
-# ./x.ps1 build: the full build. Runs check-css, build-css, build-icons, then
-# build-py; stops at the first failure.
+# full build
 $root = Split-Path $PSScriptRoot -Parent
 
 if ($args.Count -gt 0) {
@@ -7,5 +6,5 @@ if ($args.Count -gt 0) {
     exit 1
 }
 
-& (Join-Path $root "x.ps1") check-css build-css build-icons build-py
+& (Join-Path $root "x.ps1") check-css build-css build-icons build-plugin package
 exit $LASTEXITCODE

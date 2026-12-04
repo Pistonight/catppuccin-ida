@@ -1,6 +1,5 @@
 #!/bin/sh
-# ./x build: the full build. Runs check-css, build-css, build-icons, then
-# build-py; stops at the first failure.
+# full build
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 if [ $# -gt 0 ]; then
@@ -8,4 +7,4 @@ if [ $# -gt 0 ]; then
     exit 1
 fi
 
-exec sh "$root/x" check-css build-css build-icons build-py
+exec sh "$root/x" check-css build-css build-icons build-plugin package
