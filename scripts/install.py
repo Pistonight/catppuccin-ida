@@ -10,16 +10,40 @@ any previous install). Build first with ./x build.
 
 import shutil
 import sys
+from pathlib import Path
 
+# pyright: reportImplicitRelativeImport=false
 from common.errors import ScriptError, run
-from common.paths import DIST_IDA, INSTALL_ITEMS, ida_user_dir
+from common.paths import DIST_IDA, default_ida_user_dir
+
+CLEAN_ITEMS = [
+    # old plugin path
+    Path("plugins", "catppuccin.py"),
+]
+INSTALL_ITEMS = [
+    # theme dir
+    Path("themes", "catppuccin"),
+    # new plugin path
+    Path("plugins", "catppuccin"),
+]
 
 
 def main():
-    missing = [str(DIST_IDA / i) for i in INSTALL_ITEMS if not (DIST_IDA / i).exists()]
-    if missing:
-        raise ScriptError("not built yet: %s (run ./x build)" % ", ".join(missing))
-    target = ida_user_dir(sys.argv, "install")
+    if len(sys.argv) > 2:
+        raise ScriptError("usage: ./x uninstall [IDA_USER_DIR]")
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else default_ida_user_dir()
+    if not target.is_dir():
+        raise ScriptError("%s does not exist (is IDA installed? or pass the directory)" % target)
+
+    for item in CLEAN_ITEMS:
+        path = target / item
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
+        else:
+            continue
+        print("removed %s" % path)
 
     for item in INSTALL_ITEMS:
         src, dst = DIST_IDA / item, target / item

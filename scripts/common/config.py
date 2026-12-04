@@ -16,7 +16,7 @@ import re
 import yaml
 
 from .errors import ScriptError
-from .paths import CONFIG_FILE, rel
+from .paths import ROOT, CONFIG_FILE, rel
 
 # Config sections holding roles, one per build that uses them
 CSS_ROLES = "roles"                # the CSS (ctp-r-* in the theme)
@@ -26,6 +26,9 @@ ICON_COLORS = "icon-colors"        # generated SVGs (scripts/build-icons.py)
 NAME_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
 DEFAULT_TINT_BASE = "c-base"
+
+def load_version() -> str:
+    return (ROOT / "VERSION").read_text().strip()
 
 
 def _fail(msg):

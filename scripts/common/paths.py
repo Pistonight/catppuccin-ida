@@ -53,12 +53,6 @@ THEME_CSS = DIST_THEME / "theme.css"
 ICONS_DIR = DIST_THEME / "icons"
 RENDER_ICONS_PAGE = DIST / "test_icons.html"
 
-# Installed items, relative to both DIST_IDA and the IDA user directory
-INSTALL_ITEMS = [
-    Path("plugins", "catppuccin.py"),
-    Path("themes", "catppuccin"),
-]
-
 # --------------------------------------------------------------------------
 # Cache
 
@@ -246,14 +240,3 @@ def default_ida_user_dir():
     if not appdata:
         raise ScriptError("APPDATA is not set; pass the IDA user directory explicitly")
     return Path(appdata, "Hex-Rays", "IDA Pro")
-
-
-def ida_user_dir(argv, script):
-    """The IDA user directory from the command line (`./x <script> [dir]`),
-    or the default: %APPDATA%\\Hex-Rays\\IDA Pro, or ~/.idapro."""
-    if len(argv) > 2:
-        raise ScriptError("usage: ./x %s [ida user dir]" % script)
-    path = Path(argv[1]).resolve() if len(argv) == 2 else default_ida_user_dir()
-    if not path.is_dir():
-        raise ScriptError("%s does not exist (is IDA installed? or pass the directory)" % path)
-    return path

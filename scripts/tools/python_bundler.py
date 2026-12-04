@@ -22,18 +22,9 @@ import tokenize
 from typing import Callable, NamedTuple
 from pathlib import Path
 
-from ..common.errors import ScriptError
-from ..common.paths import rel
-
-
-class Guard(NamedTuple):
-    """Only run the bundle when `condition` holds; otherwise run `fallback`.
-    The bundle's imports and modules go inside `if condition:`, so nothing
-    they import is loaded when it does not hold (e.g. a module that refuses
-    to import there)."""
-    imports: str            # statements the condition and fallback need, placed before it
-    condition: str          # a Python expression
-    fallback: str           # statements for the `else:` branch
+# pyright: reportImplicitRelativeImport=false
+from common.errors import ScriptError
+from common.paths import rel
 
 
 def _indent(source, prefix="    "):
@@ -146,12 +137,10 @@ class _Module:
 
 
 def bundle_python_modules(entry_point: Path, header: str="",
-                          missing_hint: Callable[[str], str | None] = lambda name: None,
-                          guard: Guard | None = None):
+                          missing_hint: Callable[[str], str | None] = lambda name: None):
     """Bundle `entry_point` (a .py file) with the local modules it imports.
 
     `header` is a comment placed after the entry point's docstring.
-    `guard` (a Guard) wraps the bundle in a condition.
     `missing_hint(module)` is asked about every `from module import ...` that
     is not a local module; it returns an error message to fail with (e.g.
     for a generated module that is not built yet), or None for an external
@@ -219,12 +208,7 @@ def bundle_python_modules(entry_point: Path, header: str="",
     for name in order:
         body.append("# " + "-" * 68 + "\n# %s\n# " % rel(modules[name].path) + "-" * 68
                     + "\n\n" + modules[name].body())
-    if guard is None:
-        parts += body
-    else:
-        parts.append(guard.imports.strip("\n"))
-        parts.append("if %s:\n%s\nelse:\n%s" % (
-            guard.condition, _indent("\n\n\n".join(body)), _indent(guard.fallback.strip("\n"))))
+    parts += body
     source = "\n\n\n".join(parts) + "\n"
     compile(source, str(entry_point), "exec")
     return Bundle(source, [modules[name].path for name in order])
