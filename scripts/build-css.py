@@ -15,10 +15,10 @@ Build the theme: generate the colour definitions and bundle the CSS.
    src/color_gen.py as resolved colours, e.g. TITLEBAR__CAPTION = "#181825".
 """
 
-from common.config import HEX_RE, PYTHON, colors, definitions, load_config, resolve, roles
-from common.errors import ScriptError, run
-from common.paths import COLOR_GEN, CONFIG_FILE, STYLES_LIST, THEME_CSS, rel
-from tools.css_bundler import bundle_css_files, css_banner
+from .common.config import HEX_RE, PYTHON, colors, definitions, load_config, resolve, roles
+from .common.errors import ScriptError, run
+from .common.paths import COLOR_GEN, CONFIG_FILE, STYLES_LIST, THEME_CSS, rel
+from .tools.css_bundler import bundle_css_files, css_banner
 
 # IDA expands variable references even inside comments, so nothing written into
 # a comment here may contain a dollar-brace sequence.

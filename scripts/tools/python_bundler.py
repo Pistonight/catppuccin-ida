@@ -16,10 +16,11 @@ Rules for the modules, so the flattened file behaves like the modules did:
 import ast
 import io
 import tokenize
-from typing import Callable, NamedTuple, Optional
+from typing import Callable, NamedTuple
+from pathlib import Path
 
-from common.errors import ScriptError
-from common.paths import rel
+from ..common.errors import ScriptError
+from ..common.paths import rel
 
 
 class Guard(NamedTuple):
@@ -46,7 +47,7 @@ def _indent(source, prefix="    "):
 
 class Bundle(NamedTuple):
     source: str     # the bundled file's text
-    modules: list   # paths of the bundled modules, in the order they appear
+    modules: list[Path]   # paths of the bundled modules, in the order they appear
 
 
 def _defined_names(tree):
@@ -121,9 +122,9 @@ class _Module:
         return "\n".join(kept).strip("\n")
 
 
-def bundle_python_modules(entry_point, header="",
-                          missing_hint: Callable[[str], Optional[str]] = lambda name: None,
-                          guard: Optional[Guard] = None):
+def bundle_python_modules(entry_point: Path, header: str="",
+                          missing_hint: Callable[[str], str | None] = lambda name: None,
+                          guard: Guard | None = None):
     """Bundle `entry_point` (a .py file) with the local modules it imports.
 
     `header` is a comment placed after the entry point's docstring.

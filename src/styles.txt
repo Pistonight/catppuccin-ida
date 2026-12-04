@@ -1,4 +1,4 @@
-# CSS bundled into dist theme.css
+# CSS bundled into dist theme.css (in this order)
 
 css/widgets.css
 css/icons_arrow.css

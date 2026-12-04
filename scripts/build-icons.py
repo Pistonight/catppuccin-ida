@@ -30,6 +30,7 @@ Colours come from the config file (common.paths.CONFIG_FILE).
 
 import yaml
 
+# pyright: reportImplicitRelativeImport=false
 from common.codicons import BADGE_CX, BADGE_CY, BADGE_GAP_R, BADGE_R, icon_body, svg_body
 from common.config import HEX_RE, ICONS, colors, definitions, load_config, resolve, roles
 from common.errors import ScriptError, run
@@ -292,11 +293,11 @@ def build_icon_meta(icon_config):
              % (rel(ICON_META_FILE), rel(ICON_CONFIG_FILE)),
              '"""', "",
              "# Icons IDA loads without a name: (path, actions showing it)",
-             "UNNAMED_ICONS = ["]
+             "UNNAMED_ICONS: list[tuple[str, tuple[str, ...]]] = ["]
     lines += ["    (%r, %r)," % item for item in unnamed]
     lines += ["]", "",
               "# Overrides (config `%s`): action -> path, whatever icon it shows" % ACTIONS_SECTION,
-              "ACTION_ICONS = {"]
+              "ACTION_ICONS: dict[str, str] = {"]
     lines += ["    %r: %r," % item for item in action_icons]
     lines.append("}")
     ICON_META_GEN.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

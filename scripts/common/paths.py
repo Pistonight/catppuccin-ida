@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from common.errors import ScriptError
+from .errors import ScriptError
 
 # --------------------------------------------------------------------------
 # Repository
@@ -30,7 +30,7 @@ STYLES_LIST = SRC / "styles.txt"
 # Badge overlays, from extract-modifiers (modifier_file())
 MODIFIERS_DIR = SRC / "icons"
 # Generated plugin modules
-COLOR_GEN = SRC / "color_gen.py"
+COLOR_GEN = SRC / "common" / "color_gen.py"
 # The icons IDA's actions show (from dump-icons), and the part the plugin needs
 ICON_META_FILE = SRC / "ida" / "icon_meta.yaml"
 ICON_META_GEN = SRC / "ida" / "icon_meta_gen.py"
@@ -73,29 +73,29 @@ IDA_ICON_TEST_PAGE = CACHE / "ida_icon_test.html"
 DUMP_ICONS_WORK_DIR = CACHE / "dump-icons"
 
 
-def rel(path):
+def rel(path: str | Path):
     """`path` relative to the repository root, with forward slashes (as is if
     it is outside the repository)."""
     path = Path(path)
     return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
 
 
-def file_url(path):
+def file_url(path: str | Path):
     """A file:/// URL for `path`, which terminals can open with a click."""
     return Path(path).resolve().as_uri()
 
 
-def src_module(name):
+def src_module(name: str):
     """src/<name>.py"""
     return SRC / (name + ".py")
 
 
-def modifier_file(name):
+def modifier_file(name: str):
     """src/icons/modifier-<name>.svg"""
     return MODIFIERS_DIR / ("modifier-%s.svg" % name)
 
 
-def codicon_file(name):
+def codicon_file(name: str):
     """The SVG of the codicon `name`; raises ScriptError if there is none."""
     path = CODICONS_DIR / (name + ".svg")
     if not CODICONS_DIR.is_dir():
