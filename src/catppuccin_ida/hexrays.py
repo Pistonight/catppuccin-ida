@@ -102,10 +102,17 @@ MACRO_RE = re.compile(r"_*[A-Z][A-Z0-9_]*$")
 # a (possibly qualified) word, whitespace, or a single other character
 TYPE_TOKEN_RE = re.compile(r"~?[\w$]+(?:::~?[\w$]+)*|\s+|[^\w\s$~]|~")
 
+# IDA 9.5 wraps names in a "semantic span": SCOLOR_ON + SEMSPAN + one kind
+# byte (\x01 name, \x02 type), the name (with or without tags of its own),
+# then SCOLOR_OFF + SEMSPAN. It carries no colour, so it is copied through and
+# its text is classified under the tag around it. The kind byte is \x01 or
+# \x02, the same as SCOLOR_ON / SCOLOR_OFF, so it must be skipped with the tag.
+SCOLOR_SEMSPAN: Final[str] = getattr(ida_lines, "SCOLOR_SEMSPAN", "\x36")
+
 # Kinds of _tokenize tokens. Plain ints: faster to compare than Enum members.
 TOK_ON: Final = 0  # SCOLOR_ON + tag; value is the tag
 TOK_OFF: Final = 1  # SCOLOR_OFF + tag; value is the tag
-TOK_RAW: Final = 2  # escape/address/inverse sequence, copied as is
+TOK_RAW: Final = 2  # escape/address/inverse/semantic span sequence, copied as is
 TOK_TEXT: Final = 3  # printed text
 
 
@@ -119,7 +126,7 @@ class Retagger:
             try:
                 with PERF.measure("pseudocode: retag"):
                     retag_cfunc(cfunc)
-            except Exception:
+            except Exception: # noqa: BLE001
                 traceback.print_exc()
             return 0
 
@@ -203,12 +210,18 @@ def _tokenize(line: str) -> list[tuple[int, str]]:
             if line[i + 1] == SCOLOR_ADDR:
                 toks.append((TOK_RAW, line[i : i + 2 + COLOR_ADDR_SIZE]))
                 i += 2 + COLOR_ADDR_SIZE
+            elif line[i + 1] == SCOLOR_SEMSPAN:
+                toks.append((TOK_RAW, line[i : i + 3]))  # with its kind byte
+                i += 3
             else:
                 toks.append((TOK_ON, line[i + 1]))
                 i += 2
         elif c == SCOLOR_OFF and i + 1 < n:
             flush()
-            toks.append((TOK_OFF, line[i + 1]))
+            if line[i + 1] == SCOLOR_SEMSPAN:
+                toks.append((TOK_RAW, line[i : i + 2]))  # must not pop the tag around it
+            else:
+                toks.append((TOK_OFF, line[i + 1]))
             i += 2
         elif c == SCOLOR_ESC and i + 1 < n:
             flush()
@@ -285,6 +298,8 @@ def _split_type(text, next_text, lvars):
     for i, tok in enumerate(tokens):
         if tok.isspace():
             pieces.append((None, tok))
+        elif tok[0].isdigit() and NUMBER_RE.match(tok):
+            pieces.append((OUTTAG_NUMBER, tok))  # array length: `a1[29]`
         elif tok[0].isalnum() or tok[0] in "_$~":
             following = tokens[i + 1] if i + 1 < len(tokens) else next_text
             if tok == "this":

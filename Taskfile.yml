@@ -49,10 +49,10 @@ tasks:
           fi
       # legacy issues - enable later
       # - uv run --no-sync basedpyright --warnings
-      - uv run --no-sync ruff format src scripts --check
+      - uv run ruff format src scripts --check
+      - uv run ruff check src
       # legacy issues - enable later
-      # - uv run --no-sync ruff check
-      #
+      # - uv run ruff check scripts
   fix:
     desc: Fix formatting issues
     cmds:
