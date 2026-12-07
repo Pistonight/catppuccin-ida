@@ -19,8 +19,9 @@ Rules for the modules, so the flattened file behaves like the modules did:
 import ast
 import io
 import tokenize
-from typing import Callable, NamedTuple
+from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 # pyright: reportImplicitRelativeImport=false
 from common.errors import ScriptError
@@ -31,17 +32,19 @@ def _indent(source, prefix="    "):
     """`source` indented one level, except the lines inside multi-line
     strings (their content must not change; Python does not care about their
     indentation)."""
-    inside = set()               # 1-based line numbers continuing a multi-line token
+    inside = set()  # 1-based line numbers continuing a multi-line token
     for token in tokenize.generate_tokens(io.StringIO(source).readline):
         if token.end[0] > token.start[0]:
             inside.update(range(token.start[0] + 1, token.end[0] + 1))
-    return "\n".join(prefix + line if line.strip() and number not in inside else line
-                     for number, line in enumerate(source.split("\n"), 1))
+    return "\n".join(
+        prefix + line if line.strip() and number not in inside else line
+        for number, line in enumerate(source.split("\n"), 1)
+    )
 
 
 class Bundle(NamedTuple):
-    source: str     # the bundled file's text
-    modules: list[Path]   # paths of the bundled modules, in the order they appear
+    source: str  # the bundled file's text
+    modules: list[Path]  # paths of the bundled modules, in the order they appear
 
 
 def _defined_names(tree):
@@ -68,9 +71,10 @@ def _absolute(importer, node, where):
     package = importer.split(".")[:-1]
     up = node.level - 1
     if up > len(package):
-        raise ScriptError("%s:%d: relative import goes above the entry point's folder"
-                          % (where, node.lineno))
-    parts = package[:len(package) - up] + ([node.module] if node.module else [])
+        raise ScriptError(
+            f"{where}:{node.lineno}: relative import goes above the entry point's folder"
+        )
+    parts = package[: len(package) - up] + ([node.module] if node.module else [])
     return ".".join(parts)
 
 
@@ -81,11 +85,11 @@ class _Module:
         self.lines = self.source.splitlines()
         self.tree = ast.parse(self.source, str(path))
         self.defined = _defined_names(self.tree)
-        self.deps = []            # local modules, in import order
-        self.imports = []         # external import statements (source text)
-        self.local_imports = []   # (module, [names], lineno)
-        self.drop = set()         # 0-based line numbers to leave out
-        self.docstring = None     # source text, copied verbatim
+        self.deps = []  # local modules, in import order
+        self.imports = []  # external import statements (source text)
+        self.local_imports = []  # (module, [names], lineno)
+        self.drop = set()  # 0-based line numbers to leave out
+        self.docstring = None  # source text, copied verbatim
 
         where = rel(path)
         body = self.tree.body
@@ -97,28 +101,34 @@ class _Module:
                 for alias in node.names:
                     if is_local(alias.name):
                         raise ScriptError(
-                            "%s:%d: use `from %s import ...`, not `import %s`"
-                            % (where, node.lineno, alias.name, alias.name))
+                            f"{where}:{node.lineno}: use `from {alias.name} import ...`, "
+                            f"not `import {alias.name}`"
+                        )
                 self.imports.append(self._text(node))
                 self._drop(node)
             elif isinstance(node, ast.ImportFrom):
                 module = _absolute(name, node, where)
                 local = is_local(module)
                 if is_package(module):
-                    raise ScriptError("%s:%d: import names from a module, not modules from `%s`"
-                                      % (where, node.lineno, module or "."))
+                    raise ScriptError(
+                        f"{where}:{node.lineno}: import names from a module, "
+                        f"not modules from `{module or '.'}`"
+                    )
                 if module and not local:
                     hint = missing_hint(module)
                     if hint:
-                        raise ScriptError("%s:%d: %s" % (where, node.lineno, hint))
+                        raise ScriptError(f"{where}:{node.lineno}: {hint}")
                     if node.level:
-                        raise ScriptError("%s:%d: relative import of `%s`, which is not a local module"
-                                          % (where, node.lineno, module))
+                        raise ScriptError(
+                            f"{where}:{node.lineno}: relative import of `{module}`, "
+                            "which is not a local module"
+                        )
                 if local:
                     names = [a.name for a in node.names]
                     if "*" in names or any(a.asname for a in node.names):
-                        raise ScriptError("%s:%d: no `*` or `as` when importing local modules"
-                                          % (where, node.lineno))
+                        raise ScriptError(
+                            f"{where}:{node.lineno}: no `*` or `as` when importing local modules"
+                        )
                     self.deps.append(module)
                     self.local_imports.append((module, names, node.lineno))
                 else:
@@ -129,15 +139,18 @@ class _Module:
         self.drop.update(range(node.lineno - 1, node.end_lineno))
 
     def _text(self, node):
-        return "\n".join(self.lines[node.lineno - 1:node.end_lineno])
+        return "\n".join(self.lines[node.lineno - 1 : node.end_lineno])
 
     def body(self):
         kept = [l for i, l in enumerate(self.lines) if i not in self.drop]
         return "\n".join(kept).strip("\n")
 
 
-def bundle_python_modules(entry_point: Path, header: str="",
-                          missing_hint: Callable[[str], str | None] = lambda name: None):
+def bundle_python_modules(
+    entry_point: Path,
+    header: str = "",
+    missing_hint: Callable[[str], str | None] = lambda name: None,
+):
     """Bundle `entry_point` (a .py file) with the local modules it imports.
 
     `header` is a comment placed after the entry point's docstring.
@@ -154,7 +167,10 @@ def bundle_python_modules(entry_point: Path, header: str="",
         return name is not None and module_path(name).is_file()
 
     def is_package(name):
-        return name is not None and folder.joinpath(*name.split(".") if name else ()).is_dir()
+        return (
+            name is not None
+            and folder.joinpath(*name.split(".") if name else ()).is_dir()
+        )
 
     entry = entry_point.stem
     modules, order = {}, []
@@ -163,10 +179,15 @@ def bundle_python_modules(entry_point: Path, header: str="",
         if name in modules:
             return
         if name in visiting:
-            raise ScriptError("import cycle through %s" % rel(module_path(name)))
+            raise ScriptError(f"import cycle through {rel(module_path(name))}")
         visiting.add(name)
-        mod = _Module(name, entry_point if name == entry else module_path(name), is_local,
-                      is_package, missing_hint)
+        mod = _Module(
+            name,
+            entry_point if name == entry else module_path(name),
+            is_local,
+            is_package,
+            missing_hint,
+        )
         for dep in mod.deps:
             collect(dep, visiting)
         visiting.discard(name)
@@ -180,16 +201,19 @@ def bundle_python_modules(entry_point: Path, header: str="",
         for dep, names, lineno in mod.local_imports:
             missing = [n for n in names if n not in modules[dep].defined]
             if missing:
-                raise ScriptError("%s:%d: %s not defined at top level of %s"
-                                  % (rel(mod.path), lineno, ", ".join(missing), rel(modules[dep].path)))
+                raise ScriptError(
+                    f"{rel(mod.path)}:{lineno}: {', '.join(missing)} not defined at top level "
+                    f"of {rel(modules[dep].path)}"
+                )
 
     # top-level names share one namespace once flattened
     owner = {}
     for name in order:
         for n in modules[name].defined:
             if n in owner:
-                raise ScriptError("`%s` is defined in both %s and %s"
-                                  % (n, rel(modules[owner[n]].path), rel(modules[name].path)))
+                raise ScriptError(
+                    f"`{n}` is defined in both {rel(modules[owner[n]].path)} and {rel(modules[name].path)}"
+                )
             owner[n] = name
 
     imports = []
@@ -206,8 +230,14 @@ def bundle_python_modules(entry_point: Path, header: str="",
         parts.append(header)
     body = ["\n".join(imports)]
     for name in order:
-        body.append("# " + "-" * 68 + "\n# %s\n# " % rel(modules[name].path) + "-" * 68
-                    + "\n\n" + modules[name].body())
+        body.append(
+            "# "
+            + "-" * 68
+            + f"\n# {rel(modules[name].path)}\n# "
+            + "-" * 68
+            + "\n\n"
+            + modules[name].body()
+        )
     parts += body
     source = "\n\n\n".join(parts) + "\n"
     compile(source, str(entry_point), "exec")

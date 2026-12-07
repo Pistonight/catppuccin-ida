@@ -620,6 +620,12 @@ python-colors:
     caption: c-mantle
     text: c-text
     border: c-surface0
+  # Function list rows (chrome_row_delegate.py)
+  chooser:
+    # IDA fades the extern line prefix colour into the background of extern
+    # rows; same colour as ida-view.gutter.line-pfx.extern, to recognise them
+    extern-row: c-pink
+    extern-text: c-pink  # text of extern rows, which get the plain background
 
 icon-colors:
   # Arrow icons (combo boxes, menus, tree expanders, nav band buttons)

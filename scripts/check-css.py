@@ -13,22 +13,25 @@ For the CSS files listed in src/styles.txt:
 
 import re
 
+# pyright: reportImplicitRelativeImport=false
 from common.config import colors, definitions, load_config, roles
 from common.errors import ScriptError, run
 from common.paths import CONFIG_FILE, STYLES_LIST, rel
 from tools.css_bundler import css_file_list
 
 REF_RE = re.compile(r"\$\{([^}]*)\}")
-DEF_RE = re.compile(r"^\s*@def\s+(\S+)", re.M)
-COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+DEF_RE = re.compile(r"^\s*@def\s+(\S+)", re.MULTILINE)
+COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 ROLE_PREFIX = "ctp-r-"
 
 
 def main():
     config = load_config()
     color_values = colors(config)
-    role_names = {ROLE_PREFIX + name for name, _ in
-                  roles(config, color_values, definitions(config, color_values))}
+    role_names = {
+        ROLE_PREFIX + name
+        for name, _ in roles(config, color_values, definitions(config, color_values))
+    }
 
     sources = {}
     for path in css_file_list(STYLES_LIST):
@@ -36,39 +39,46 @@ def main():
     local_defs = {name for text in sources.values() for name in DEF_RE.findall(text)}
 
     errors = []
-    uses = {}   # role -> ["src/file:line", ...]
+    uses = {}  # role -> ["src/file:line", ...]
     for path, text in sources.items():
         for m in COMMENT_RE.finditer(text):
             if "${" in m.group(0):
                 line = text.count("\n", 0, m.start()) + 1
-                errors.append("%s:%d: comment contains a dollar-brace sequence" % (rel(path), line))
+                errors.append(
+                    f"{rel(path)}:{line}: comment contains a dollar-brace sequence"
+                )
         code = COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
         for lineno, line in enumerate(code.split("\n"), 1):
             for m in REF_RE.finditer(line):
-                name, where = m.group(1), "%s:%d" % (rel(path), lineno)
+                name, where = m.group(1), f"{rel(path)}:{lineno}"
                 if name in role_names:
                     uses.setdefault(name, []).append(where)
                 elif name in local_defs:
                     pass
                 elif name.startswith(ROLE_PREFIX):
-                    errors.append("%s: %s is not a role in %s" % (where, name, rel(CONFIG_FILE)))
+                    errors.append(
+                        f"{where}: {name} is not a role in {rel(CONFIG_FILE)}"
+                    )
                 else:
-                    errors.append("%s: %s is not a role (CSS may only use %s* roles)"
-                                  % (where, name, ROLE_PREFIX))
+                    errors.append(
+                        f"{where}: {name} is not a role (CSS may only use {ROLE_PREFIX}* roles)"
+                    )
 
     for name, places in sorted(uses.items()):
         if len(places) > 1:
-            errors.append("%s is used %d times (%s); each role is for one place"
-                          % (name, len(places), ", ".join(places)))
+            errors.append(
+                f"{name} is used {len(places)} times ({', '.join(places)}); "
+                "each role is for one place"
+            )
     unused = sorted(role_names - set(uses))
     for name in unused:
-        errors.append("%s is defined in %s but not used" % (name, rel(CONFIG_FILE)))
+        errors.append(f"{name} is defined in {rel(CONFIG_FILE)} but not used")
 
     for e in errors:
         print(e)
     if errors:
-        raise ScriptError("%d problem(s)" % len(errors))
-    print("ok: %d roles, each used once" % len(role_names))
+        raise ScriptError(f"{len(errors)} problem(s)")
+    print(f"ok: {len(role_names)} roles, each used once")
 
 
 if __name__ == "__main__":

@@ -1,11 +1,15 @@
-from typing import override, Any
+from typing import Any, override
 
 import ida_idaapi
 import ida_kernwin
 
-from .ida.chrome import Chrome, theme_dir
-from .ida.hexrays import Retagger
-from .common.perf import perf
+from catppuccin_common.perf import Perf
+from catppuccin_ida.chrome import Chrome, theme_dir
+from catppuccin_ida.copy_theme import CopyResult, copy_theme, installed_theme_dir
+from catppuccin_ida.hexrays import Retagger
+
+PERF = Perf(__name__).enable()
+
 
 class _UiHooks(ida_kernwin.UI_Hooks):
     def __init__(self, retagger: Retagger):
@@ -37,18 +41,26 @@ class Catppuccin(ida_idaapi.plugin_t):
     ui_hooks: _UiHooks | None = None
 
     def init(self):
-        with perf.measure("init: total", report=True):
-            directory = theme_dir()
-            if directory is None:
-                return ida_idaapi.PLUGIN_SKIP
-            perf.start()
+        # Before the theme check: a theme copied now shows after a restart
+        copied = copy_theme()
+        directory = theme_dir()
+        if copied == CopyResult.INSTALLED:
+            print(
+                f"catppuccin: installed the theme to {installed_theme_dir()}; select `catppuccin` in Options > Colors..., then restart IDA"
+            )
+        elif copied == CopyResult.UPDATED and directory is not None:
+            print("catppuccin: the theme was updated; restart IDA to see the changes")
+        if directory is None:
+            return ida_idaapi.PLUGIN_SKIP
+        with PERF.measure("init: chrome", report=True):
             self.chrome = Chrome(directory)
-            with perf.measure("init: pseudocode hooks", report=True):
-                self.retagger = Retagger()
-                self.retagger.start()
+        with PERF.measure("init: pseudocode hooks", report=True):
+            self.retagger = Retagger()
+            self.retagger.start()
+        with PERF.measure("init: ui hooks", report=True):
             self.ui_hooks = _UiHooks(self.retagger)
             self.ui_hooks.hook()
-            return ida_idaapi.PLUGIN_KEEP
+        return ida_idaapi.PLUGIN_KEEP
 
     @override
     def run(self, arg: Any):  # pyright: ignore[reportAny]
@@ -62,4 +74,4 @@ class Catppuccin(ida_idaapi.plugin_t):
             self.retagger.stop()
         if self.chrome is not None:
             self.chrome.stop()
-        perf.stop()
+        Perf.stop_all()

@@ -1,0 +1,88 @@
+version: '3'
+
+tasks:
+  setup:
+    desc: Install dependencies
+    cmds:
+      - silent: true
+        cmd: |
+          echo '==> installing node_modules (for icons)'
+          if ! command -v pnpm > /dev/null 2>&1; then
+            npm install
+          else
+            pnpm install
+          fi
+          echo '==> uv sync'
+          uv sync
+
+  setup-ida:
+    desc: Setup for local development for IDA
+    cmds:
+      - task: setup
+      - uv run scripts/setup_ida.py
+
+  build:
+    desc: Build the dist packages
+    cmds:
+      - rm -rf dist
+      - uv run scripts/check-css.py
+      - uv run scripts/build-css.py
+      - uv run scripts/build-icons.py
+      - uv run scripts/build-plugin.py
+      - uv run scripts/package.py
+
+  install:
+    desc: Install the locally built package to IDA [-- IDA_INSTALL_DIR]
+    cmds:
+      - uv run scripts/install.py {{.CLI_ARGS}}
+
+  check:
+    desc: Check for issues
+    cmds:
+      - silent: true
+        cmd: |
+          if [ -n "$CI" ]; then
+            echo '==> checking uv.lock'
+            uv lock --check
+          else
+            echo '==> updating uv.lock'
+            uv lock
+          fi
+      # legacy issues - enable later
+      # - uv run --no-sync basedpyright --warnings
+      - uv run ruff format src scripts --check
+      - uv run ruff check src
+      # legacy issues - enable later
+      # - uv run ruff check scripts
+  fix:
+    desc: Fix formatting issues
+    cmds:
+      - uv run ruff format src scripts
+      - uv run ruff check --fix
+
+
+  clean:
+    desc: Clean caches and outputs
+    cmds:
+      - silent: true
+        cmd: |
+          echo '==> cleaning __pycache__'
+          find -type d -name __pycache__ src | xargs rm -rf
+          find -type d -name __pycache__ scripts | xargs rm -rf
+          echo '==> cleaning outputs'
+          rm -rf dist .cache
+
+  nuke:
+    desc: Clean all local development files
+    cmds:
+      - task: clean
+      - silent: true
+        cmd: |
+          echo '==> cleaning node_modules'
+          if ! command -v pnpm > /dev/null 2>&1; then
+            rm -rf node_modules
+          else
+            pnpm clean
+          fi
+          echo '==> cleaning venv'
+          rm -rf .venv

@@ -1,48 +1,59 @@
 """
-Bundle the plugin sources in src/ into a single file.
+Copy the plugin sources in src/ into the IDA build.
 
-    uv run scripts/build-py.py    -> dist/catppuccin-ida/plugins/catppuccin.py
+    uv run scripts/build-plugin.py    -> dist/catppuccin-ida/
 
-(The theme CSS is built by scripts/build-css.py.)
+Copies the entry point (catppuccin_ida_main.py) and the catppuccin_common/
+and catppuccin_ida/ packages as they are, and writes ida-plugin.json with
+the version from VERSION. The folder is the plugin as IDA's
+plugins/<name>/ holds it, next to theme/ (build-css, build-icons). The
+plugin's copy_theme.py reads this version to know when the installed theme
+is out of date.
 
-src/main_ida.py is the entry point; tools/python_bundler.py inlines the src
-modules it imports (src/ida/<name>.py is `ida.<name>`). Rules for src/, so the
-flattened file behaves like the modules did:
-- import src modules as `from module import name`, absolute (`from ida.chrome
-  import Chrome`) or relative (`from .chrome import Chrome`), never
-  `import module`
-- top-level names must be unique across all src modules
+IDA puts the plugin folder on sys.path, so src/ modules import each other
+absolutely (`from catppuccin_ida.chrome import Chrome`), never relatively.
 """
 
 import json
+import shutil
 
-# pyright: reportImplicitRelativeImport=false
-from common.errors import run
-from common.paths import rel, DIST_IDA, SRC, ROOT
 from common.config import load_version
-from tools.python_bundler import bundle_python_modules
+from common.errors import run
+from common.paths import DIST_IDA, ROOT, SRC
 
-# pyright: reportAny=false
-def _missing_hint(module: str):
-    if module.endswith("_gen"):
-        return "missing generated module: src/%s.py; run ./x build-css and ./x build-icons first" % module.replace(".", "/")
-    return None
+ENTRY_POINTS = ("catppuccin_ida_main.py", "catppuccin_ida_gui.py")
+PACKAGES = ("catppuccin_common", "catppuccin_ida")
 
 
 def build_plugin():
-    ida_gui_bundle = bundle_python_modules(SRC / "catppuccin_ida_gui.py", "", _missing_hint)
-    plugin_dist_dir = DIST_IDA / "plugins" / "catppuccin"
+    build_plugin_ida()
+
+
+def build_plugin_ida():
+    plugin_dist_dir = DIST_IDA
     plugin_dist_dir.mkdir(parents=True, exist_ok=True)
-    (plugin_dist_dir / "catppuccin_ida_gui.py").write_text(ida_gui_bundle.source, encoding="utf-8", newline="\n")
-    print("built catppuccin_ida_gui.py from %s" % (", ".join(rel(p) for p in ida_gui_bundle.modules)))
 
-    (SRC / "catppuccin_ida.py").copy_into(plugin_dist_dir)
-    print("copied catppuccin_ida.py")
+    entry = "catppuccin_ida_main.py"
+    (SRC / entry).copy_into(plugin_dist_dir)
+    print(f"copied {entry}")
 
-    version = load_version();
-    ida_plugin_manifest = json.loads((ROOT / "ida-plugin.json").read_text())
+    for package in ("catppuccin_common", "catppuccin_ida"):
+        dest = plugin_dist_dir / package
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(
+            SRC / package,
+            dest,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.yaml"),
+        )
+        print(f"copied {package}/")
+
+    version = load_version()
+    ida_plugin_manifest = json.loads((ROOT / "ida-plugin.json").read_text())  # pyright: ignore[reportAny]
     ida_plugin_manifest["plugin"]["version"] = version
-    (plugin_dist_dir / "ida-plugin.json").write_text(json.dumps(ida_plugin_manifest, indent=2, ensure_ascii=True), newline='\n')
+    (plugin_dist_dir / "ida-plugin.json").write_text(
+        json.dumps(ida_plugin_manifest, indent=2, ensure_ascii=True), newline="\n"
+    )
     print("built ida-plugin.json")
 
 

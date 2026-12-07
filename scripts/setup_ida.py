@@ -4,22 +4,20 @@ venv's site-packages, pointing at <ida>/python, so editors and type checkers
 see the ida_* modules. The install comes from common.paths.ida_dir().
 """
 
-import sys
 import sysconfig
 from pathlib import Path
 
-from common.errors import ScriptError, run
-from common.paths import ida_dir, ida_python_dir
+from _paths_ida import ida_python_dir
+
+# pyright: reportImplicitRelativeImport=false
+from common.errors import run
 
 
 def main():
-    if len(sys.argv) > 1:
-        raise ScriptError("usage: ./x setup-ida")
-    location = ida_dir()
-    python_dir = ida_python_dir(location)
+    python_dir = ida_python_dir()
     pth = Path(sysconfig.get_path("purelib"), "ida.pth")
-    pth.write_text("%s\n" % python_dir, encoding="utf-8")
-    print("wrote %s -> %s" % (pth, python_dir))
+    pth.write_text(f"{python_dir}\n", encoding="utf-8")
+    print(f"wrote {pth} -> {python_dir}")
 
 
 if __name__ == "__main__":

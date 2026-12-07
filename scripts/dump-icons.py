@@ -18,8 +18,17 @@ import os
 import shutil
 import subprocess
 
+from _paths_ida import ida_exe
+
+# pyright: reportImplicitRelativeImport=false
 from common.errors import ScriptError, run
-from common.paths import DUMP_ICONS_WORK_DIR, ICON_DUMP_DIR, ICON_META_FILE, IDA_DUMP_SCRIPT, ida_dir, ida_exe, rel
+from common.paths import (
+    DUMP_ICONS_WORK_DIR,
+    ICON_DUMP_DIR,
+    ICON_META_FILE,
+    IDA_DUMP_SCRIPT,
+    rel,
+)
 
 STUB_NAME = "stub.bin"
 TIMEOUT_S = 300
@@ -42,17 +51,22 @@ def _clean_work_dir(keep=()):
 
 
 def main():
-    exe = ida_exe(ida_dir())
+    exe = ida_exe()
     _clean_work_dir()
     stub = DUMP_ICONS_WORK_DIR / STUB_NAME
     stub.write_bytes(STUB)
     try:
-        print("running %s ..." % exe)
+        print(f"running {exe} ...")
         try:
-            subprocess.run([exe, "-A", "-S%s" % IDA_DUMP_SCRIPT, stub], cwd=DUMP_ICONS_WORK_DIR,
-                           env=dict(os.environ, CATPPUCCIN_DISABLE="1"), timeout=TIMEOUT_S, check=False)
+            subprocess.run(
+                [exe, "-A", f"-S{IDA_DUMP_SCRIPT}", stub],
+                cwd=DUMP_ICONS_WORK_DIR,
+                env=dict(os.environ, CATPPUCCIN_DISABLE="1"),
+                timeout=TIMEOUT_S,
+                check=False,
+            )
         except subprocess.TimeoutExpired:
-            raise ScriptError("IDA did not finish within %d s" % TIMEOUT_S)
+            raise ScriptError(f"IDA did not finish within {TIMEOUT_S} s")
     finally:
         _clean_work_dir(keep=(STUB_NAME,))
 
@@ -63,7 +77,7 @@ def main():
     if not summary.is_file():
         raise ScriptError("IDA exited without dumping the icons")
     print(summary.read_text(encoding="utf-8").rstrip())
-    print("wrote %s; copies of the icons in %s" % (rel(ICON_META_FILE), rel(ICON_DUMP_DIR)))
+    print(f"wrote {rel(ICON_META_FILE)}; copies of the icons in {rel(ICON_DUMP_DIR)}")
 
 
 if __name__ == "__main__":

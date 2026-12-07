@@ -9,7 +9,7 @@ import time
 import ida_kernwin
 from PySide6.QtCore import QTimer
 
-from .icon_meta_gen import ACTION_ICONS, UNNAMED_ICONS
+from catppuccin_ida.icon_meta_gen import ACTION_ICONS, UNNAMED_ICONS
 
 # IDA changes some actions' icons at runtime (SetDirection up/down, the
 # Analysis indicator, the Windows menu's WindowActivate<n>), so every action is
@@ -43,19 +43,22 @@ class ActionIcons:
     (REPORT_MISSING_ICONS)."""
 
     def __init__(self, resources):
-        self.resources = resources       # IconResources
-        self.unnamed = {}                # action -> (path, theme file or None)
+        self.resources = resources  # IconResources
+        self.unnamed = {}  # action -> (path, theme file or None)
         for path, actions in UNNAMED_ICONS:
             for action in actions:
                 self.unnamed[action] = (path, resources.theme_file(path))
         # action -> (path, theme file or None), whatever icon it shows
-        self.overrides = {action: (path, resources.theme_file(path)) for action, path in ACTION_ICONS.items()}
-        self.loaded = {}             # theme file -> custom icon id (loaded on first use)
-        self.custom_ids = set()      # the loaded custom icon ids
-        self.replaced = {}           # action -> its latest original icon id
-        self.reported = set()        # (missing icon, action) already reported
+        self.overrides = {
+            action: (path, resources.theme_file(path))
+            for action, path in ACTION_ICONS.items()
+        }
+        self.loaded = {}  # theme file -> custom icon id (loaded on first use)
+        self.custom_ids = set()  # the loaded custom icon ids
+        self.replaced = {}  # action -> its latest original icon id
+        self.reported = set()  # (missing icon, action) already reported
         self.last_scan = 0.0
-        self.pending = False         # a scan is scheduled
+        self.pending = False  # a scan is scheduled
         self.hooks = _ActionIconHooks(self)
         self.hooks.hook()
 
@@ -72,11 +75,11 @@ class ActionIcons:
 
     def refresh(self):
         self.last_scan = time.monotonic()
-        missing = {}                 # what the theme lacks -> [action]
+        missing = {}  # what the theme lacks -> [action]
         for action in ida_kernwin.get_registered_actions():
             ok, original = ida_kernwin.get_action_icon(action)
             if not ok or original < 0 or original in self.custom_ids:
-                continue             # no icon, or already the theme's
+                continue  # no icon, or already the theme's
             if action in self.overrides:
                 name, file = self.overrides[action]
             elif original in self.resources.table:
@@ -85,16 +88,23 @@ class ActionIcons:
             elif action in self.unnamed:
                 name, file = self.unnamed[action]
             else:
-                name, file = "#%d (unnamed, not in the icon meta)" % original, None
+                name, file = f"#{original} (unnamed, not in the icon meta)", None
             custom = self._custom_icon(file) if file is not None else None
             if custom is not None and ida_kernwin.update_action_icon(action, custom):
                 self.replaced[action] = original
             elif (name, action) not in self.reported:
                 missing.setdefault(name, []).append(action)
         if REPORT_MISSING_ICONS and missing:
-            print("catppuccin: no theme icon for %d icons, IDA's kept: %s" % (len(missing), "; ".join(
-                "%s (%s)" % (name, ", ".join(sorted(actions))) for name, actions in sorted(missing.items()))))
-            self.reported.update((name, a) for name, actions in missing.items() for a in actions)
+            print(
+                f"catppuccin: no theme icon for {len(missing)} icons, IDA's kept: "
+                + "; ".join(
+                    f"{name} ({', '.join(sorted(actions))})"
+                    for name, actions in sorted(missing.items())
+                )
+            )
+            self.reported.update(
+                (name, a) for name, actions in missing.items() for a in actions
+            )
 
     def _custom_icon(self, file):
         if file not in self.loaded:

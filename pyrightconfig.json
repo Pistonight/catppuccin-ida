@@ -6,5 +6,6 @@
     "venv": ".venv",
     "reportUnusedCallResult": "none",
     "reportExplicitAny": "none",
-    "reportMissingTypeStubs": "none"
+    "reportMissingTypeStubs": "none",
+    "executionEnvironments": [{"root": "src"}, {"root": "scripts"}]
 }

@@ -39,7 +39,7 @@ def icon_table():
     it = QDirIterator(":/", QDirIterator.IteratorFlag.Subdirectories)
     while it.hasNext():
         resource = it.next()
-        parts = resource[len(":/"):].split("/", 1)
+        parts = resource[len(":/") :].split("/", 1)
         if len(parts) == 2 and resource.endswith((".svg", ".png")):
             icon_id = ida_kernwin.get_icon_id_by_name(parts[1])
             if icon_id >= 0:
@@ -51,14 +51,16 @@ try:
     table = icon_table()
     wanted = {label.lower() for label in LABELS}
 
-    log("== actions whose label matches %s" % LABELS)
+    log(f"== actions whose label matches {LABELS}")
     for action in sorted(ida_kernwin.get_registered_actions()):
         label = menu_text(ida_kernwin.get_action_label(action) or "")
         if label.lower() in wanted:
             ok, icon_id = ida_kernwin.get_action_icon(action)
-            log("  %s: label=%r icon=#%s %s tooltip=%r"
-                % (action, label, icon_id if ok else "-", table.get(icon_id, "(not in the icon table)") if ok else "",
-                   ida_kernwin.get_action_tooltip(action) or ""))
+            log(
+                f"  {action}: label={label!r} icon=#{icon_id if ok else '-'} "
+                f"{table.get(icon_id, '(not in the icon table)') if ok else ''} "
+                f"tooltip={ida_kernwin.get_action_tooltip(action) or ''!r}"
+            )
 
     log("")
     log("== menu entries with that text (menus opened as if clicked)")
@@ -73,8 +75,9 @@ try:
         for entry in menu.actions():
             text = menu_text(entry.text())
             if text.lower() in wanted:
-                log("  %s > %s: submenu=%s objectName=%r data=%r"
-                    % (where, text, entry.menu() is not None, entry.objectName(), entry.data()))
+                log(
+                    f"  {where} > {text}: submenu={entry.menu() is not None} objectName={entry.objectName()!r} data={entry.data()!r}"
+                )
             walk(entry.menu(), where + " > " + text)
         menu.aboutToHide.emit()
 
@@ -87,4 +90,4 @@ except Exception:
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-print("action labels probe: wrote %s (%d lines)" % (OUT, len(lines)))
+print(f"action labels probe: wrote {OUT} ({len(lines)} lines)")

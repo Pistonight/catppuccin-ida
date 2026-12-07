@@ -1,9 +1,10 @@
 # catppuccin-ida
 
-![slop](https://img.shields.io/badge/slop-92%25-blue)
+![slop](https://img.shields.io/badge/slop-90%25-blue)
 
-My Custom Catppuccin Theme for IDA, matching
-[my Nvim syntax coloring scheme](https://github.com/Pistonite/shaft/blob/main/packages/registry/src/packages/nvim/config/lua/config/theme.lua).
+![Example screenshot](./screenshot_.png)
+
+My Custom Catppuccin Theme for IDA.
 
 - Applies basic coloring using CSS.
 - Hooks into the decompiler highlighting to override stuff,
@@ -16,55 +17,51 @@ Scripts have been converted to non slop;
 
 ## Requirements
 
-IDA 9.4 with IDAPython
+IDA >= 9.4 with IDAPython (latest tested: 9.5)
 
 ## Installation
 
+**Note: The plugin has a build step to generate all the colors and icons, so the source tree
+cannot be used directly for installation!**
+
 To install the out-of-box plugin package with prebuilt icons and predefined colors:
-- Download from GitHub release and extract the archive.
-- Copy `plugins/catppuccin/` to the plugins directory (`%APPDATA\Hex-Rays\IDA Pro\plugins`).
-- Copy `themes/catppuccin/` to the themes directory (`%APPDATA\Hex-Rays\IDA Pro\themes`).
+- Download the zip from the GitHub release and install it with
+  `hcli plugin install catppuccin-ida-v<version>.zip`, or extract it into
+  the plugins directory as `catppuccin\` (`%APPDATA%\Hex-Rays\IDA Pro\plugins\catppuccin\`).
+- Restart IDA to load the plugin. The plugin will automatically extract
+  the themes to the themes directory. (`%APPDATA%\Hex-Rays\IDA Pro\themes\catppuccin` on Windows).
+  Note if you already have a theme named `catppuccin`, it will be overwritten.
 - Select `Options` > `Colors...` and change the theme to `catppuccin`.
-- Restart IDA so the plugin loads, to patch more colors in the UI. The
-  toolbar and menu icons also come from the plugin: without it, IDA's own
-  icons show.
+- Restart IDA again to load the theme (since the retagger is only active if the theme
+  is selected)
 
 If you want to customize, you have to clone the repo, change the config,
-and build the plugin yourself.
+and build the plugin yourself (see below).
 
 ## Development
+
 Requires:
 - [UV](https://docs.astral.sh/uv/)
-  - To work without UV, Create a python virtual environment at `.venv`,
-    then install the necessary dependencies as specified in `pyproject.toml`.
-- [PNPM](https://pnpm.io/) for getting `@vscode/codicons` for icons.
-
-The `x.ps1` (`x` for unix) is the development workflow runner.
-Run scripts like `./x <script> <args> ... <script> ...`.
+- NPM or [PNPM](https://pnpm.io/) for getting `@vscode/codicons` for icons.
+- [Task](https://taskfile.dev) for running project scripts.
 
 Setup:
 ```shell
-./x setup
-./x setup-ida   # Link IDA Installation so python imports in IDE resolves
+task setup-ida
 ```
-
-The scripts find IDA by themselves: the install directory IDA records in
-`%APPDATA%\Hex-Rays\IDA Pro\ida-config.json`, or else the newest
-`C:\Program Files\IDA Professional ...`. If neither is there, they ask for it
-once and remember the answer in `.cache/IDA_LOCATION.txt`.
+The script detects IDA installations automatically, if not detected it will prompt you.
 
 Build:
 ```shell
-./x build
+task build
 ```
 
-Install - This copies the files to `%APPDATA%\Hex-Rays\IDA Pro`, to the `plugins`
-and `themes` directories. Pass in a directory if you want it installed somewhere else.
+Install
 ```shell
-./x install
+task install
 ```
 
 ## Customization
 
 To customize the colors and icons, look at `config.yaml` and `config-icons-ida.yaml`.
-After editing, run `./x build install` to iterate on the design.
+After editing, run `task build install` to iterate on the design.

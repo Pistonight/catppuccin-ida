@@ -1,7 +1,8 @@
 import os
-from typing import override, Any
+from typing import Any, override
 
 import ida_kernwin
+
 
 # these modules refer to the bundled module
 def PLUGIN_ENTRY():
@@ -10,6 +11,7 @@ def PLUGIN_ENTRY():
 
         class CatppuccinStub(ida_idaapi.plugin_t):
             """Stub when running in non-GUI mode"""
+
             flags: int = ida_idaapi.PLUGIN_HIDE
             comment: str = "Catppuccin (non-GUI stub)"
             help: str = ""
@@ -26,6 +28,8 @@ def PLUGIN_ENTRY():
             @override
             def term(self):
                 pass
+
         return CatppuccinStub()
-    from catppuccin_ida_gui import Catppuccin
+    from catppuccin_ida.gui import Catppuccin
+
     return Catppuccin()

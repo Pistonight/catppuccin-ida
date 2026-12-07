@@ -33,7 +33,7 @@ def install_faded_disabled_icons():
     whatever it is (IDA's own proxy style, a user's choice, ...); returns the
     new style, or None if the style chain looks unexpected."""
     app = QApplication.instance()
-    assert isinstance(app, QApplication)   # IDA's GUI is a QApplication
+    assert isinstance(app, QApplication)  # IDA's GUI is a QApplication
     current = app.style()
     base = current
     if current.metaObject().className() == "QStyleSheetStyle":
@@ -41,13 +41,14 @@ def install_faded_disabled_icons():
         # internal QStyleSheetStyle; the real style is its only QStyle child.
         inner = [c for c in current.children() if isinstance(c, QStyle)]
         if len(inner) != 1:
-            print("catppuccin: disabled icons left unchanged; QStyleSheetStyle wraps %d styles"
-                  % len(inner))
+            print(
+                f"catppuccin: disabled icons left unchanged; QStyleSheetStyle wraps {len(inner)} styles"
+            )
             return None
         base = inner[0]
     # QProxyStyle takes ownership of `base`, so it survives Qt deleting the old
     # QStyleSheetStyle; setStyle() then wraps us in a new one for the style sheet.
     faded = FadedDisabledIcons(base)
     app.setStyle(faded)
-    QPixmapCache.clear()      # drop disabled icons already drawn the old way
+    QPixmapCache.clear()  # drop disabled icons already drawn the old way
     return faded

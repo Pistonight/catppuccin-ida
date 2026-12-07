@@ -24,12 +24,12 @@ class IconResources:
 
     def __init__(self, theme_dir):
         self.theme_dir = theme_dir
-        self.resources = {}          # path -> full resource path (:/<prefix>/<path>)
-        self.table = {}              # IDA icon table id -> path
+        self.resources = {}  # path -> full resource path (:/<prefix>/<path>)
+        self.table = {}  # IDA icon table id -> path
         it = QDirIterator(":/", QDirIterator.IteratorFlag.Subdirectories)
         while it.hasNext():
             resource = it.next()
-            parts = resource[len(":/"):].split("/", 1)
+            parts = resource[len(":/") :].split("/", 1)
             if len(parts) != 2 or not resource.endswith(ICON_SUFFIXES):
                 continue
             path = parts[1]

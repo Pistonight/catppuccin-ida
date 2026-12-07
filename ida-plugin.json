@@ -1,14 +1,27 @@
 {
     "IDAMetadataDescriptorVersion": 1,
     "plugin": {
-        "name": "catppuccin-ida",
+        "name": "catppuccin",
         "version": "0.0.0",
-        "entryPoint": "catppuccin_ida.py",
+        "entryPoint": "catppuccin_ida_main.py",
         "urls": {
             "repository": "https://github.com/Pistonight/catppuccin-ida"
         },
-        "authors": [ { "name": "Pistonight" } ],
+        "authors": [ {
+            "name": "Pistonight",
+            "email": "pistonknight@outlook.com"
+        } ],
         "description": "Catppuccin theme",
+        "categories": [ "ui-ux-and-visualization" ],
+        "keywords": [
+            "theme",
+            "catppuccin",
+            "color-scheme",
+            "dark-theme",
+            "icons",
+            "syntax-highlighting",
+            "pseudocode"
+        ],
         "idaVersions": ">=9.4",
         "license": "MIT",
         "requiresPython": ">=3.14"
