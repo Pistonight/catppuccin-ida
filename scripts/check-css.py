@@ -67,7 +67,7 @@ def main():
     for name, places in sorted(uses.items()):
         if len(places) > 1:
             errors.append(
-                f"{name} is used {len(places)} times ({", ".join(places)}); "
+                f"{name} is used {len(places)} times ({', '.join(places)}); "
                 "each role is for one place"
             )
     unused = sorted(role_names - set(uses))

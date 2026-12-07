@@ -175,9 +175,7 @@ def build_arrow_icons(icon_roles):
             path = ICONS_DIR / (f"arrow-{direction}{suffix}.svg")
             path.write_text(ARROW_SVG % (points, color), encoding="utf-8", newline="\n")
             written += 1
-    print(
-        f"built {written} arrow icons ({", ".join(states)}) in {rel(ICONS_DIR)}"
-    )
+    print(f"built {written} arrow icons ({', '.join(states)}) in {rel(ICONS_DIR)}")
 
 
 def build_indicator_icons(icon_roles):
@@ -218,9 +216,9 @@ def _compose(name, entry, modifiers, color_values, definition_values):
         layers = f'{BADGE_GAP_MASK}<g mask="url(#badge-gap)">{body}</g><g transform="{BADGE_TRANSFORM}">{modifiers[modifier]}</g>'
     else:
         raise ScriptError(
-            f"{where}: unknown modifier {modifier!r} (defined: {", ".join(modifiers)})"
+            f"{where}: unknown modifier {modifier!r} (defined: {', '.join(modifiers)})"
         )
-    label = f"{name} ({codicon}{" + " + modifier if modifier else ""})"
+    label = f"{name} ({codicon}{' + ' + modifier if modifier else ''})"
     return ICON_SVG % layers, label
 
 
@@ -259,7 +257,7 @@ def build_ida_icons(color_values, definition_values):
     if unknown:
         raise ScriptError(
             f"{rel(ICON_CONFIG_FILE)}: {ICONS_SECTION}: not in {rel(ICON_META_FILE)} "
-            f"(nor under {EXTRA_PREFIX}): {", ".join(unknown)}"
+            f"(nor under {EXTRA_PREFIX}): {', '.join(unknown)}"
         )
 
     preview = []
@@ -320,7 +318,9 @@ def build_window_icons(icon_config):
         "# (window title, or its start if is_prefix; icon path in the theme folder)",
         "WINDOW_ICONS = [",
     ]
-    lines += [f"    ({title!r}, {is_prefix!r}, {path!r})," for title, is_prefix, path in rules]
+    lines += [
+        f"    ({title!r}, {is_prefix!r}, {path!r})," for title, is_prefix, path in rules
+    ]
     lines.append("]")
     WINDOW_ICONS_GEN.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {rel(WINDOW_ICONS_GEN)} ({len(rules)} window rules)")

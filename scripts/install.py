@@ -12,9 +12,9 @@ import shutil
 import sys
 from pathlib import Path
 
+from _paths_ida import ida_user_dir
 from common.errors import ScriptError, run
 from common.paths import DIST_IDA
-from _paths_ida import ida_user_dir
 
 INSTALL_ITEMS = [
     # theme dir
@@ -27,9 +27,7 @@ INSTALL_ITEMS = [
 def main():
     if len(sys.argv) > 2:
         raise ScriptError("usage: task install [-- IDA_USER_DIR]")
-    target = (
-        Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else ida_user_dir()
-    )
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else ida_user_dir()
 
     for item in INSTALL_ITEMS:
         src, dst = DIST_IDA / item, target / item

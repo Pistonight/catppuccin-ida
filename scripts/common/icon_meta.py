@@ -23,9 +23,7 @@ def load_icon_meta():
     with ICON_META_FILE.open(encoding="utf-8") as f:
         entries = yaml.safe_load(f)
     if not isinstance(entries, list):
-        raise ScriptError(
-            f"{rel(ICON_META_FILE)}: expected a list of icons{HINT}"
-        )
+        raise ScriptError(f"{rel(ICON_META_FILE)}: expected a list of icons{HINT}")
     icons = []
     for i, entry in enumerate(entries):
         if (

@@ -23,10 +23,10 @@ from PySide6.QtWidgets import (
     QApplication,
     QHeaderView,
     QMenu,
-    QStyledItemDelegate,
 )
 
 from catppuccin_common.perf import Perf
+from catppuccin_ida.chrome_row_delegate import RowDelegate
 
 PERF = Perf(__name__)
 
@@ -58,7 +58,7 @@ def _scale():
 
 class IconSwap(QObject):
     """Swaps IDA's original icons for the theme's in list/tree rows drawn by
-    a plain QStyledItemDelegate (it gets an IconSwapDelegate), and in menu
+    a plain QStyledItemDelegate (it gets a RowDelegate), and in menu
     entries when their menu shows."""
 
     def __init__(self, resources):
@@ -113,7 +113,7 @@ class IconSwap(QObject):
         )
         for w in QApplication.allWidgets():  # rows drawn meanwhile showed IDA's icons
             if isinstance(w, QAbstractItemView) and isinstance(
-                w.itemDelegate(), IconSwapDelegate
+                w.itemDelegate(), RowDelegate
             ):
                 w.viewport().update()
 
@@ -150,7 +150,7 @@ class IconSwap(QObject):
                     delegate is not None
                     and delegate.metaObject().className() == "QStyledItemDelegate"
                 ):
-                    w.setItemDelegate(IconSwapDelegate(self, w))
+                    w.setItemDelegate(RowDelegate(self, w))
             elif isinstance(w, QMenu) and not w.property(MENU_WATCHED_PROPERTY):
                 w.setProperty(MENU_WATCHED_PROPERTY, True)
                 w.installEventFilter(self)
@@ -171,22 +171,6 @@ class IconSwap(QObject):
 
     def stop(self):
         self.hooks.unhook()
-
-
-class IconSwapDelegate(QStyledItemDelegate):
-    """A plain item delegate, except original IDA icons are swapped for the theme's."""
-
-    def __init__(self, swap, parent):
-        super().__init__(parent)
-        self.swap = swap
-
-    def initStyleOption(self, option, index):
-        with PERF.measure("row icons: row"):
-            super().initStyleOption(option, index)
-            # `icon` exists at runtime but is missing from PySide's type stubs
-            replacement = self.swap.icon(option.icon)
-            if replacement is not None:
-                option.icon = replacement
 
 
 class _IconSwapHooks(ida_kernwin.UI_Hooks):

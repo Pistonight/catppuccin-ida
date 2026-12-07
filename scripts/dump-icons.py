@@ -77,9 +77,7 @@ def main():
     if not summary.is_file():
         raise ScriptError("IDA exited without dumping the icons")
     print(summary.read_text(encoding="utf-8").rstrip())
-    print(
-        f"wrote {rel(ICON_META_FILE)}; copies of the icons in {rel(ICON_DUMP_DIR)}"
-    )
+    print(f"wrote {rel(ICON_META_FILE)}; copies of the icons in {rel(ICON_DUMP_DIR)}")
 
 
 if __name__ == "__main__":

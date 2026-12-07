@@ -36,10 +36,16 @@ SCOLOR_SEMSPAN: str = getattr(ida_lines, "SCOLOR_SEMSPAN", "\x36")  # IDA 9.5
 TAG_NAMES: dict[str, str] = {}
 for _name in dir(ida_lines):
     _value = getattr(ida_lines, _name)
-    if (_name.startswith("SCOLOR_") and isinstance(_value, str) and len(_value) == 1
-            and _name not in ("SCOLOR_ON", "SCOLOR_OFF", "SCOLOR_ESC", "SCOLOR_INV")):
-        _short = _name[len("SCOLOR_"):]
-        TAG_NAMES[_value] = TAG_NAMES[_value] + "/" + _short if _value in TAG_NAMES else _short
+    if (
+        _name.startswith("SCOLOR_")
+        and isinstance(_value, str)
+        and len(_value) == 1
+        and _name not in ("SCOLOR_ON", "SCOLOR_OFF", "SCOLOR_ESC", "SCOLOR_INV")
+    ):
+        _short = _name[len("SCOLOR_") :]
+        TAG_NAMES[_value] = (
+            TAG_NAMES[_value] + "/" + _short if _value in TAG_NAMES else _short
+        )
 
 
 def show_tags(line: str) -> str:
@@ -51,7 +57,11 @@ def show_tags(line: str) -> str:
         if c == ida_lines.SCOLOR_ON and i + 1 < n:
             tag = line[i + 1]
             if tag == ida_lines.SCOLOR_ADDR:
-                out.append("@" + line[i + 2 : i + 2 + ida_lines.COLOR_ADDR_SIZE].lstrip("0") + " ")
+                out.append(
+                    "@"
+                    + line[i + 2 : i + 2 + ida_lines.COLOR_ADDR_SIZE].lstrip("0")
+                    + " "
+                )
                 i += 2 + ida_lines.COLOR_ADDR_SIZE
             elif tag == SCOLOR_SEMSPAN and i + 2 < n:
                 # semantic span: one kind byte follows the tag (1 name, 2 type)
@@ -82,7 +92,9 @@ def load_repo_retagger():
     """This repo's hexrays.py, loaded under its own name next to the installed one."""
     if str(SRC) not in sys.path:
         sys.path.append(str(SRC))  # for catppuccin_common, if the plugin is not loaded
-    spec = importlib.util.spec_from_file_location("debug_retagger_catppuccin_ida_hexrays", HEXRAYS_SOURCE)
+    spec = importlib.util.spec_from_file_location(
+        "debug_retagger_catppuccin_ida_hexrays", HEXRAYS_SOURCE
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -127,8 +139,8 @@ def main():
 
     out: list[str] = [
         f"function {name} at {cfunc.entry_ea:#x}",
-        f"lvars: {", ".join(sorted(lvars))}",
-        f"tags: {", ".join(f"{v}={ord(k):02x}" for k, v in sorted(TAG_NAMES.items()))}",
+        f"lvars: {', '.join(sorted(lvars))}",
+        f"tags: {', '.join(f'{v}={ord(k):02x}' for k, v in sorted(TAG_NAMES.items()))}",
         "",
     ]
     if len(orig) != len(shown):
@@ -140,9 +152,13 @@ def main():
             out.append("      orig:  " + show_tags(orig[i]))
             out.append("      raw:   " + repr(orig[i]))
             try:
-                out.append("      retag: " + show_tags(retagger.retag_line(orig[i], lvars)))
+                out.append(
+                    "      retag: " + show_tags(retagger.retag_line(orig[i], lvars))
+                )
             except Exception:
-                out.append("      retag: FAILED " + traceback.format_exc().replace("\n", " | "))
+                out.append(
+                    "      retag: FAILED " + traceback.format_exc().replace("\n", " | ")
+                )
         if i < len(shown):
             out.append("      shown: " + show_tags(shown[i]))
         out.append("")

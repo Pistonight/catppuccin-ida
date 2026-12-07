@@ -57,9 +57,9 @@ try:
         if label.lower() in wanted:
             ok, icon_id = ida_kernwin.get_action_icon(action)
             log(
-                f"  {action}: label={label!r} icon=#{icon_id if ok else "-"} "
-                f"{table.get(icon_id, "(not in the icon table)") if ok else ""} "
-                f"tooltip={ida_kernwin.get_action_tooltip(action) or ""!r}"
+                f"  {action}: label={label!r} icon=#{icon_id if ok else '-'} "
+                f"{table.get(icon_id, '(not in the icon table)') if ok else ''} "
+                f"tooltip={ida_kernwin.get_action_tooltip(action) or ''!r}"
             )
 
     log("")

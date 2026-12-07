@@ -98,7 +98,7 @@ class ActionIcons:
             print(
                 f"catppuccin: no theme icon for {len(missing)} icons, IDA's kept: "
                 + "; ".join(
-                    f"{name} ({", ".join(sorted(actions))})"
+                    f"{name} ({', '.join(sorted(actions))})"
                     for name, actions in sorted(missing.items())
                 )
             )

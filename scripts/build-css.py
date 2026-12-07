@@ -70,7 +70,7 @@ def generate_python(config, color_values, definition_values):
         value = resolve(ref, color_values, definition_values)
         if not HEX_RE.fullmatch(value):
             raise ScriptError(
-                f"{rel(CONFIG_FILE)}: {PYTHON_COLORS}.{name.replace("--", ".")} resolves to {value}; "
+                f"{rel(CONFIG_FILE)}: {PYTHON_COLORS}.{name.replace('--', '.')} resolves to {value}; "
                 "the plugin needs an opaque #rrggbb colour"
             )
         constant = name.replace("-", "_").upper()
@@ -111,7 +111,7 @@ def main():
     THEME_CSS.parent.mkdir(parents=True, exist_ok=True)
     THEME_CSS.write_text(output, encoding="utf-8", newline="\n")
     print(
-        f"built {rel(THEME_CSS)} from {rel(CONFIG_FILE)}, {", ".join(rel(p) for p in styles.files)}"
+        f"built {rel(THEME_CSS)} from {rel(CONFIG_FILE)}, {', '.join(rel(p) for p in styles.files)}"
     )
 
     python = generate_python(config, color_values, definition_values)

@@ -124,9 +124,7 @@ def extract(donor):
         attrs = (m.group(1) + m.group(3)).strip()
         kept = [text for bbox, text in split_subpaths(m.group(2)) if in_badge(bbox)]
         if kept:
-            paths.append(
-                f'<path{" " + attrs if attrs else ""} d="{"".join(kept)}"/>'
-            )
+            paths.append(f'<path{" " + attrs if attrs else ""} d="{"".join(kept)}"/>')
     if not paths:
         raise ScriptError(f"codicon {donor!r} has no badge in the bottom-right corner")
     return paths

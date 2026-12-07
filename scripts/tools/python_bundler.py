@@ -112,7 +112,7 @@ class _Module:
                 if is_package(module):
                     raise ScriptError(
                         f"{where}:{node.lineno}: import names from a module, "
-                        f"not modules from `{module or "."}`"
+                        f"not modules from `{module or '.'}`"
                     )
                 if module and not local:
                     hint = missing_hint(module)
@@ -202,7 +202,7 @@ def bundle_python_modules(
             missing = [n for n in names if n not in modules[dep].defined]
             if missing:
                 raise ScriptError(
-                    f"{rel(mod.path)}:{lineno}: {", ".join(missing)} not defined at top level "
+                    f"{rel(mod.path)}:{lineno}: {', '.join(missing)} not defined at top level "
                     f"of {rel(modules[dep].path)}"
                 )
 

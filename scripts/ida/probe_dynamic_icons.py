@@ -158,7 +158,7 @@ try:
                 kind = "submenu" if entry.menu() is not None else "entry"
                 log(
                     f"  {where} > {label} [{kind}]: {path} ({theme_status(path)}); "
-                    f"actions with this label: {", ".join(labels.get(label, [])) or "-"}"
+                    f"actions with this label: {', '.join(labels.get(label, [])) or '-'}"
                 )
             walk(entry.menu(), where + " > " + label)
         menu.aboutToHide.emit()
@@ -183,16 +183,14 @@ try:
         if path is not None:
             parent = w.parentWidget()
             log(
-                f"  {class_name(w)} (parent {class_name(parent) if parent else "-"}) "
+                f"  {class_name(w)} (parent {class_name(parent) if parent else '-'}) "
                 f"tooltip={w.toolTip()!r} "
-                f"text={w.text() if isinstance(w, (QAbstractButton, QLabel)) else ""!r}: "
+                f"text={w.text() if isinstance(w, (QAbstractButton, QLabel)) else ''!r}: "
                 f"{path} ({theme_status(path)})"
             )
 
     log("")
-    log(
-        f"== 4. get_action_icon() over all {len(actions)} actions: {elapsed:.1f} ms"
-    )
+    log(f"== 4. get_action_icon() over all {len(actions)} actions: {elapsed:.1f} ms")
 except Exception:
     log(traceback.format_exc())
 

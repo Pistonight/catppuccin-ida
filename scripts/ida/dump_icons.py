@@ -98,7 +98,7 @@ def yaml_str(text):
 
 
 def yaml_list(items):
-    return f"[{", ".join(yaml_str(i) for i in items)}]"
+    return f"[{', '.join(yaml_str(i) for i in items)}]"
 
 
 def dump():
@@ -134,7 +134,7 @@ def dump():
         if not path.startswith(QT_OWN_PREFIX) and table_key(path):
             by_key[table_key(path)].append(path)
     clashes = [
-        f"{key} is the path of {", ".join(c)}"
+        f"{key} is the path of {', '.join(c)}"
         for key, c in sorted(by_key.items())
         if len(c) > 1
     ]

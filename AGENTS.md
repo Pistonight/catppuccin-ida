@@ -70,6 +70,7 @@ src/
     chrome_icon_resources.py  IconResources: IDA's icon resources by path, the theme's versions
     chrome_action_icons.py    ActionIcons: toolbar/menu icons, set on the actions
     chrome_icon_swap.py       IconSwap: list row icons, recognised by pixels
+    chrome_row_delegate.py    RowDelegate: draws list rows (theme icons, extern rows)
     chrome_window_icons.py    WindowIcons: dock window icons by title, header buttons by tooltip
     chrome_faded_disabled_icons.py  FadedDisabledIcons: disabled icons faded, not greyed
     icon_meta.yaml       icons IDA's actions show (from dump-icons); icon_meta_gen.py is built from it
@@ -264,14 +265,23 @@ and in `ida/chrome_*.py` modules, one per class (`Chrome` creates them):
   not tell its source, so originals are recognised by pixels: each icon the
   theme has (`<theme>/<path>`) is rendered from `:/<prefix>/<path>` into a
   fingerprint table (per screen scale, built in `TABLE_SLICE_MS` slices),
-  and views with a plain `QStyledItemDelegate` get `IconSwapDelegate`, which
-  swaps matching row icons as they draw (cached per `QIcon.cacheKey`). The
+  and views with a plain `QStyledItemDelegate` get `RowDelegate`
+  (`chrome_row_delegate.py`), which swaps matching row icons as they draw
+  (cached per `QIcon.cacheKey`). The
   same lookup fixes menu entries whose icon IDA sets directly, with no
   action behind it (submenus: Edit > Strings shows the current string type,
   Operand type > Offset / Number): menus get an event filter that swaps
   their entries' icons on Show, after IDA refilled them. Views and menus
   are looked for after the `widget_visible` UI hook, or every
   `VIEW_SCAN_FALLBACK_S` (10 s).
+- Extern rows (`chrome_row_delegate.py`): IDA fades the extern line prefix
+  colour (`line-pfx-extern`, also the `extern:` address colour in the
+  disassembly) into the background of extern rows in the Functions window,
+  which CSS cannot separate. `RowDelegate` recognises that background (the
+  `python-colors` `chooser.extern-row` colour faded over the list's, by any
+  amount) and draws the row on the plain background with
+  `chooser.extern-text` text. Keep `extern-row` equal to
+  `ida-view.gutter.line-pfx.extern`.
 - Disabled icons (`chrome_faded_disabled_icons.py`): Qt derives them by remapping grey around the window colour
   (light icons stay light on dark). A `QProxyStyle` fades them instead. It is
   inserted on top of whatever style is active (IDA's own proxy over

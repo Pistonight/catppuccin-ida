@@ -30,7 +30,7 @@ from ida_lines import (
 
 from catppuccin_common.perf import Perf
 
-PERF = Perf(__name__)#.enable()
+PERF = Perf(__name__)  # .enable()
 
 
 # Kill switch for debugging
@@ -126,7 +126,7 @@ class Retagger:
             try:
                 with PERF.measure("pseudocode: retag"):
                     retag_cfunc(cfunc)
-            except Exception: # noqa: BLE001
+            except Exception:  # noqa: BLE001
                 traceback.print_exc()
             return 0
 
@@ -219,7 +219,9 @@ def _tokenize(line: str) -> list[tuple[int, str]]:
         elif c == SCOLOR_OFF and i + 1 < n:
             flush()
             if line[i + 1] == SCOLOR_SEMSPAN:
-                toks.append((TOK_RAW, line[i : i + 2]))  # must not pop the tag around it
+                toks.append(
+                    (TOK_RAW, line[i : i + 2])
+                )  # must not pop the tag around it
             else:
                 toks.append((TOK_OFF, line[i + 1]))
             i += 2
@@ -238,7 +240,9 @@ def _tokenize(line: str) -> list[tuple[int, str]]:
     return toks
 
 
-def _classify(tag, text, next_text, lvars) -> list[tuple[str | None, str]]:
+def _classify(
+    tag: str | None, text: str, next_text: str, lvars: set[str]
+) -> list[tuple[str | None, str]]:
     """Return [(new_tag or None, text), ...] for one text run under `tag`."""
     word = text.strip()
     if not word:
@@ -277,7 +281,7 @@ def _classify(tag, text, next_text, lvars) -> list[tuple[str | None, str]]:
     return [(None, text)]
 
 
-def _classify_name(tag, name, is_call):
+def _classify_name(tag: str | None, name: str, is_call: bool) -> str:
     ea = ida_name.get_name_ea(ida_idaapi.BADADDR, name)
     if ea != ida_idaapi.BADADDR:
         if _is_function(ea):
@@ -291,7 +295,7 @@ def _classify_name(tag, name, is_call):
     return OUTTAG_IMPORT if tag == ida_lines.SCOLOR_IMPNAME else OUTTAG_FUNCTION
 
 
-def _split_type(text, next_text, lvars):
+def _split_type(text: str, next_text: str, lvars: set[str]):
     """Split a type/declaration span into type, keyword and variable pieces."""
     pieces = []
     tokens = TYPE_TOKEN_RE.findall(text)

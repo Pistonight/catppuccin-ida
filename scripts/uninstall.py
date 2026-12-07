@@ -12,8 +12,8 @@ import shutil
 import sys
 from pathlib import Path
 
-from common.errors import ScriptError, run
 from _paths_ida import ida_user_dir
+from common.errors import ScriptError, run
 
 UNINSTALL_ITEMS = [
     # theme dir
@@ -26,9 +26,7 @@ UNINSTALL_ITEMS = [
 def main():
     if len(sys.argv) > 2:
         raise ScriptError("usage: task uninstall [-- IDA_USER_DIR]")
-    target = (
-        Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else ida_user_dir()
-    )
+    target = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else ida_user_dir()
     removed = 0
     for item in UNINSTALL_ITEMS:
         path = target / item

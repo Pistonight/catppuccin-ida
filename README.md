@@ -1,6 +1,6 @@
 # catppuccin-ida
 
-![slop](https://img.shields.io/badge/slop-92%25-blue)
+![slop](https://img.shields.io/badge/slop-90%25-blue)
 
 My Custom Catppuccin Theme for IDA, matching
 [my Nvim syntax coloring scheme](https://github.com/Pistonite/shaft/blob/main/packages/registry/src/packages/nvim/config/lua/config/theme.lua).

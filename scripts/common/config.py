@@ -111,7 +111,7 @@ def colors(config):
             if "onto" in tint:
                 _fail(f"{where}: `onto` only applies to `amount` tints")
             r, g, b = color
-            out[name] = f"rgba({r}, {g}, {b}, {_format_alpha(tint["alpha"])})"
+            out[name] = f"rgba({r}, {g}, {b}, {_format_alpha(tint['alpha'])})"
         else:
             base = palette_rgb(tint.get("onto", DEFAULT_TINT_BASE), where + ".onto")
             amount = tint["amount"]
@@ -128,7 +128,7 @@ def _check_ref(ref, allowed, known, where):
         if kind in allowed and name in known[kind]:
             return
     _fail(
-        f"{where}: {ref!r} must refer to {" or ".join(f"{k}-<name>" for k in allowed)}"
+        f"{where}: {ref!r} must refer to {' or '.join(f'{k}-<name>' for k in allowed)}"
     )
 
 
