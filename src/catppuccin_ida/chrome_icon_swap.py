@@ -18,28 +18,41 @@ import time
 import ida_kernwin
 from PySide6.QtCore import QEvent, QObject, QSize, QTimer
 from PySide6.QtGui import QIcon, QImage
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QStyledItemDelegate
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QHeaderView,
+    QMenu,
+    QStyledItemDelegate,
+)
 
-from catppuccin_common.perf import perf
+from catppuccin_common.perf import Perf
+
+PERF = Perf()
 
 FINGERPRINT_SIZE = QSize(16, 16)
-TABLE_SLICE_MS = 8           # longest a slice of a lookup table build may block the UI
+TABLE_SLICE_MS = 8  # longest a slice of a lookup table build may block the UI
 # Views are looked for after a new IDA window shows (_IconSwapHooks); this
 # catches the rest (e.g. dialogs).
 VIEW_SCAN_FALLBACK_S = 10
-MENU_WATCHED_PROPERTY = "catppuccinIconSwap"   # on menus with the event filter
+MENU_WATCHED_PROPERTY = "catppuccinIconSwap"  # on menus with the event filter
 
 
 def _fingerprint(image):
     """Identity of an icon's pixels (size, scale and contents)."""
     image = image.convertToFormat(QImage.Format.Format_ARGB32)
-    data = bytes(image.constBits())[:image.sizeInBytes()]
-    return image.width(), image.height(), image.devicePixelRatio(), hashlib.sha1(data).digest()
+    data = bytes(image.constBits())[: image.sizeInBytes()]
+    return (
+        image.width(),
+        image.height(),
+        image.devicePixelRatio(),
+        hashlib.sha1(data).digest(),
+    )
 
 
 def _scale():
     app = QApplication.instance()
-    assert isinstance(app, QApplication)   # IDA's GUI is a QApplication
+    assert isinstance(app, QApplication)  # IDA's GUI is a QApplication
     return app.devicePixelRatio()
 
 
@@ -63,10 +76,10 @@ class IconSwap(QObject):
         # startup, so a table is built per scale, once refresh() or a row asks
         # for it, in slices between events; rows drawn meanwhile keep IDA's
         # icon and are repainted once it is done.
-        self.tables = {}             # scale -> {fingerprint: theme QIcon}
-        self.building = {}           # scale -> (partial table, remaining pairs, start)
-        self.icon_cache = {}         # (QIcon.cacheKey(), scale) -> theme QIcon or None
-        self.stale = True            # views may have been created since the last scan
+        self.tables = {}  # scale -> {fingerprint: theme QIcon}
+        self.building = {}  # scale -> (partial table, remaining pairs, start)
+        self.icon_cache = {}  # (QIcon.cacheKey(), scale) -> theme QIcon or None
+        self.stale = True  # views may have been created since the last scan
         self.last_scan = 0.0
         self.hooks = _IconSwapHooks(self)
         self.hooks.hook()
@@ -83,18 +96,25 @@ class IconSwap(QObject):
     def _build_slice(self, scale):
         table, pairs, start = self.building[scale]
         deadline = time.perf_counter() + TABLE_SLICE_MS / 1000
-        with perf.measure("row icons: table slice"):
+        with PERF.measure("row icons: table slice"):
             for original, theme in pairs:
-                table.setdefault(_fingerprint(original.pixmap(FINGERPRINT_SIZE, scale).toImage()), theme)
+                table.setdefault(
+                    _fingerprint(original.pixmap(FINGERPRINT_SIZE, scale).toImage()),
+                    theme,
+                )
                 if time.perf_counter() >= deadline:
                     QTimer.singleShot(0, lambda: self._build_slice(scale))
                     return
         del self.building[scale]
         self.tables[scale] = table
-        perf.note("row icons: table @%g of %d icons built in %.0f ms (wall clock, in slices)"
-                  % (scale, len(self.pairs), (time.perf_counter() - start) * 1000))
+        PERF.note(
+            "row icons: table @%g of %d icons built in %.0f ms (wall clock, in slices)"
+            % (scale, len(self.pairs), (time.perf_counter() - start) * 1000)
+        )
         for w in QApplication.allWidgets():  # rows drawn meanwhile showed IDA's icons
-            if isinstance(w, QAbstractItemView) and isinstance(w.itemDelegate(), IconSwapDelegate):
+            if isinstance(w, QAbstractItemView) and isinstance(
+                w.itemDelegate(), IconSwapDelegate
+            ):
                 w.viewport().update()
 
     def icon(self, icon):
@@ -109,13 +129,15 @@ class IconSwap(QObject):
             if table is None:
                 self._build(scale)
                 return None
-            self.icon_cache[key] = table.get(_fingerprint(icon.pixmap(FINGERPRINT_SIZE, scale).toImage()))
+            self.icon_cache[key] = table.get(
+                _fingerprint(icon.pixmap(FINGERPRINT_SIZE, scale).toImage())
+            )
         return self.icon_cache[key]
 
     def refresh(self):
         if not self.pairs:
             return
-        self._build(_scale())            # usually ready before any list draws
+        self._build(_scale())  # usually ready before any list draws
         now = time.monotonic()
         if not self.stale and now - self.last_scan < VIEW_SCAN_FALLBACK_S:
             return
@@ -124,7 +146,10 @@ class IconSwap(QObject):
         for w in QApplication.allWidgets():
             if isinstance(w, QAbstractItemView) and not isinstance(w, QHeaderView):
                 delegate = w.itemDelegate()
-                if delegate is not None and delegate.metaObject().className() == "QStyledItemDelegate":
+                if (
+                    delegate is not None
+                    and delegate.metaObject().className() == "QStyledItemDelegate"
+                ):
                     w.setItemDelegate(IconSwapDelegate(self, w))
             elif isinstance(w, QMenu) and not w.property(MENU_WATCHED_PROPERTY):
                 w.setProperty(MENU_WATCHED_PROPERTY, True)
@@ -135,12 +160,12 @@ class IconSwap(QObject):
         original icons, e.g. submenus whose icon IDA sets directly."""
         if event.type() == QEvent.Type.Show and isinstance(watched, QMenu):
             try:
-                with perf.measure("row icons: menu"):
+                with PERF.measure("row icons: menu"):
                     for action in watched.actions():
                         replacement = self.icon(action.icon())
                         if replacement is not None:
                             action.setIcon(replacement)
-            except RuntimeError:                 # menu deleted under us
+            except RuntimeError:  # menu deleted under us
                 pass
         return False
 
@@ -156,12 +181,12 @@ class IconSwapDelegate(QStyledItemDelegate):
         self.swap = swap
 
     def initStyleOption(self, option, index):
-        with perf.measure("row icons: row"):
+        with PERF.measure("row icons: row"):
             super().initStyleOption(option, index)
             # `icon` exists at runtime but is missing from PySide's type stubs
-            replacement = self.swap.icon(getattr(option, "icon"))
+            replacement = self.swap.icon(option.icon)
             if replacement is not None:
-                setattr(option, "icon", replacement)
+                option.icon = replacement
 
 
 class _IconSwapHooks(ida_kernwin.UI_Hooks):

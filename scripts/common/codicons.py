@@ -12,7 +12,7 @@ BADGE_CY = 11.5
 BADGE_R = 4.5
 BADGE_GAP_R = 5.5
 
-SVG_RE = re.compile(r"<svg\b([^>]*)>(.*)</svg>", re.S)
+SVG_RE = re.compile(r"<svg\b([^>]*)>(.*)</svg>", re.DOTALL)
 VIEWBOX_RE = re.compile(r'viewBox="([^"]+)"')
 SIZE = 16
 
@@ -44,4 +44,10 @@ def icon_body(path):
     scale = SIZE / max(w, h)
     dx, dy = (SIZE - w * scale) / 2, (SIZE - h * scale) / 2
     return '<g transform="translate(%g %g) scale(%g) translate(%g %g)">%s</g>' % (
-        dx, dy, scale, -x, -y, body)
+        dx,
+        dy,
+        scale,
+        -x,
+        -y,
+        body,
+    )

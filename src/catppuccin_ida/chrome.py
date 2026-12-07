@@ -23,14 +23,19 @@ from PySide6.QtCore import QObject, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QAbstractButton, QApplication
 
-from catppuccin_common.color_gen import TITLEBAR__BORDER, TITLEBAR__CAPTION, TITLEBAR__TEXT
-from catppuccin_common.perf import perf
-
+from catppuccin_common.color_gen import (
+    TITLEBAR__BORDER,
+    TITLEBAR__CAPTION,
+    TITLEBAR__TEXT,
+)
+from catppuccin_common.perf import Perf
 from catppuccin_ida.chrome_action_icons import ActionIcons
 from catppuccin_ida.chrome_faded_disabled_icons import install_faded_disabled_icons
 from catppuccin_ida.chrome_icon_resources import IconResources
 from catppuccin_ida.chrome_icon_swap import IconSwap
 from catppuccin_ida.chrome_window_icons import WindowIcons
+
+PERF = Perf()
 
 DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 DWMWA_BORDER_COLOR = 34
@@ -42,13 +47,13 @@ POLL_MS = 1000
 
 
 def _colorref(hex_color):
-    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    r, g, b = (int(hex_color[i : i + 2], 16) for i in (1, 3, 5))
     return b << 16 | g << 8 | r
 
 
 def _app():
     app = QApplication.instance()
-    assert isinstance(app, QApplication)   # IDA's GUI is a QApplication
+    assert isinstance(app, QApplication)  # IDA's GUI is a QApplication
     return app
 
 
@@ -65,61 +70,68 @@ def theme_dir():
 class Chrome(QObject):
     def __init__(self, theme_dir):
         super().__init__()
-        self.styled = set()       # native window handles already coloured
+        self.styled = set()  # native window handles already coloured
         self.nav_icons = {
             "Scroll up": QIcon(os.path.join(theme_dir, "icons", "arrow-left.svg")),
             "Scroll down": QIcon(os.path.join(theme_dir, "icons", "arrow-right.svg")),
         }
         self.nav_buttons: list[QAbstractButton] = []
         self.dwm = ctypes.windll.dwmapi if sys.platform == "win32" else None
-        with perf.measure("init: faded disabled icons (setStyle)", report=True):
-            self.style = install_faded_disabled_icons()   # kept alive with the plugin
-        with perf.measure("init: icon resources", report=True):
+        with PERF.measure("init: faded disabled icons (setStyle)", report=True):
+            self.style = install_faded_disabled_icons()  # kept alive with the plugin
+        with PERF.measure("init: icon resources", report=True):
             self.icon_resources = IconResources(theme_dir)
-        with perf.measure("init: action icons", report=True):
+        with PERF.measure("init: action icons", report=True):
             self.action_icons = ActionIcons(self.icon_resources)
-        with perf.measure("init: row icons", report=True):
+        with PERF.measure("init: row icons", report=True):
             self.icon_swap = IconSwap(self.icon_resources)
-        with perf.measure("init: window icons", report=True):
+        with PERF.measure("init: window icons", report=True):
             self.window_icons = WindowIcons(theme_dir)
 
-        _app().focusChanged.connect(self.refresh)   # new dialogs take focus
-        self.timer = QTimer(self)                # catches everything else
+        _app().focusChanged.connect(self.refresh)  # new dialogs take focus
+        self.timer = QTimer(self)  # catches everything else
         self.timer.timeout.connect(self.refresh)
         self.timer.start(POLL_MS)
-        with perf.measure("init: first refresh", report=True):
+        with PERF.measure("init: first refresh", report=True):
             self.refresh()
 
     def stop(self):
         self.timer.stop()
         try:
             _app().focusChanged.disconnect(self.refresh)
-        except (RuntimeError, TypeError):
+        except RuntimeError, TypeError:
             pass
         self.action_icons.stop()
         self.icon_swap.stop()
         self.window_icons.stop()
 
     def refresh(self, *_):
-        with perf.measure("refresh"):
-            with perf.measure("refresh: title bars"):
+        with PERF.measure("refresh"):
+            with PERF.measure("refresh: title bars"):
                 for w in QApplication.topLevelWidgets():
                     if w.isVisible():
                         self._style_title_bar(w)
-            with perf.measure("refresh: nav buttons"):
+            with PERF.measure("refresh: nav buttons"):
                 self._fix_nav_buttons()
-            with perf.measure("refresh: action icons"):
+            with PERF.measure("refresh: action icons"):
                 self.action_icons.refresh()
-            with perf.measure("refresh: row icons"):
+            with PERF.measure("refresh: row icons"):
                 self.icon_swap.refresh()
-            with perf.measure("refresh: window icons"):
+            with PERF.measure("refresh: window icons"):
                 self.window_icons.refresh()
 
     def _set_dwm(self, hwnd: int, attr: int, value: int) -> bool:
         v = ctypes.c_int(value)
         if self.dwm is None:
             return False
-        return int(self.dwm.DwmSetWindowAttribute(hwnd, attr, ctypes.byref(v), ctypes.sizeof(v))) == 0  # pyright: ignore[reportAny]
+        return (
+            int(
+                self.dwm.DwmSetWindowAttribute(
+                    hwnd, attr, ctypes.byref(v), ctypes.sizeof(v)
+                )
+            )
+            == 0
+        )  # pyright: ignore[reportAny]
 
     def _style_title_bar(self, w):
         if self.dwm is None:
@@ -129,14 +141,19 @@ class Chrome(QObject):
             return
         self.styled.add(hwnd)
         self._set_dwm(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, 1)  # light caption buttons
-        self._set_dwm(hwnd, DWMWA_CAPTION_COLOR, _colorref(TITLEBAR__CAPTION))  # Windows 11 only;
-        self._set_dwm(hwnd, DWMWA_TEXT_COLOR, _colorref(TITLEBAR__TEXT))     # ignored on 10
+        self._set_dwm(
+            hwnd, DWMWA_CAPTION_COLOR, _colorref(TITLEBAR__CAPTION)
+        )  # Windows 11 only;
+        self._set_dwm(
+            hwnd, DWMWA_TEXT_COLOR, _colorref(TITLEBAR__TEXT)
+        )  # ignored on 10
         self._set_dwm(hwnd, DWMWA_BORDER_COLOR, _colorref(TITLEBAR__BORDER))
 
     def _fix_nav_buttons(self):
         if not self.nav_buttons:
             self.nav_buttons = [
-                w for w in QApplication.allWidgets()
+                w
+                for w in QApplication.allWidgets()
                 if isinstance(w, QAbstractButton)
                 and w.metaObject().className() == "nav_scroll_button_t"
             ]
@@ -144,7 +161,7 @@ class Chrome(QObject):
         for b in self.nav_buttons:
             try:
                 icon = self.nav_icons.get(b.toolTip())
-            except RuntimeError:          # widget was deleted
+            except RuntimeError:  # widget was deleted
                 continue
             alive.append(b)
             if icon is not None and b.icon().cacheKey() != icon.cacheKey():

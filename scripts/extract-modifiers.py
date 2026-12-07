@@ -21,15 +21,15 @@ from common.paths import MODIFIERS_DIR, codicon_file, modifier_file, rel
 
 # modifier name -> codicon whose badge it is taken from
 MODIFIERS = {
-    "add": "new-file",               # +
-    "remove": "exclude",             # -
-    "delete": "copilot-error",       # x
-    "check": "copilot-success",      # check mark
-    "warning": "copilot-warning",    # !
-    "sync": "copilot-in-progress",   # circular arrows
-    "edit": "save-as",               # pencil
-    "down": "cloud-download",        # down arrow
-    "up": "cloud-upload",            # up arrow
+    "add": "new-file",  # +
+    "remove": "exclude",  # -
+    "delete": "copilot-error",  # x
+    "check": "copilot-success",  # check mark
+    "warning": "copilot-warning",  # !
+    "sync": "copilot-in-progress",  # circular arrows
+    "edit": "save-as",  # pencil
+    "down": "cloud-download",  # down arrow
+    "up": "cloud-upload",  # up arrow
 }
 
 # Slack around the badge circle when deciding what belongs to the badge
@@ -37,13 +37,24 @@ BADGE_SLACK = 0.2
 
 PATH_RE = re.compile(r"<path\b([^>]*?)\sd=\"([^\"]+)\"([^>]*)/>")
 TOKEN_RE = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
-ARG_COUNT = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
+ARG_COUNT = {
+    "M": 2,
+    "L": 2,
+    "H": 1,
+    "V": 1,
+    "C": 6,
+    "S": 4,
+    "Q": 4,
+    "T": 2,
+    "A": 7,
+    "Z": 0,
+}
 
 
 def split_subpaths(d):
     """[(bbox, text)] for each subpath (from one M to the next) of a path."""
     tokens = [(m.group(0), m.start()) for m in TOKEN_RE.finditer(d)]
-    found = []           # (points, start offset)
+    found = []  # (points, start offset)
     points, start = [], 0
     x = y = sx = sy = 0.0
     cmd = None
@@ -64,14 +75,16 @@ def split_subpaths(d):
         if cmd is None:
             raise ScriptError("path data does not start with a command: %r" % d[:40])
         upper, relative = cmd.upper(), cmd.islower()
-        values = [float(t) for t, _ in tokens[i:i + ARG_COUNT[upper]]]
+        values = [float(t) for t, _ in tokens[i : i + ARG_COUNT[upper]]]
         i += ARG_COUNT[upper]
         if upper == "H":
             x = x + values[0] if relative else values[0]
         elif upper == "V":
             y = y + values[0] if relative else values[0]
         elif upper == "A":
-            x, y = (x + values[5], y + values[6]) if relative else (values[5], values[6])
+            x, y = (
+                (x + values[5], y + values[6]) if relative else (values[5], values[6])
+            )
         else:
             pairs = list(zip(values[0::2], values[1::2]))
             for px, py in pairs:
@@ -80,7 +93,7 @@ def split_subpaths(d):
         points.append((x, y))
         if upper == "M":
             sx, sy = x, y
-            cmd = "l" if relative else "L"    # further pairs are line-tos
+            cmd = "l" if relative else "L"  # further pairs are line-tos
     if points:
         found.append((points, start))
 
@@ -95,7 +108,12 @@ def split_subpaths(d):
 def in_badge(bbox):
     r = BADGE_R + BADGE_SLACK
     x0, y0, x1, y1 = bbox
-    return x0 >= BADGE_CX - r and y0 >= BADGE_CY - r and x1 <= BADGE_CX + r and y1 <= BADGE_CY + r
+    return (
+        x0 >= BADGE_CX - r
+        and y0 >= BADGE_CY - r
+        and x1 <= BADGE_CX + r
+        and y1 <= BADGE_CY + r
+    )
 
 
 def extract(donor):
@@ -106,7 +124,9 @@ def extract(donor):
         attrs = (m.group(1) + m.group(3)).strip()
         kept = [text for bbox, text in split_subpaths(m.group(2)) if in_badge(bbox)]
         if kept:
-            paths.append('<path%s d="%s"/>' % ((" " + attrs) if attrs else "", "".join(kept)))
+            paths.append(
+                '<path%s d="%s"/>' % ((" " + attrs) if attrs else "", "".join(kept))
+            )
     if not paths:
         raise ScriptError("codicon %r has no badge in the bottom-right corner" % donor)
     return paths
@@ -115,8 +135,10 @@ def extract(donor):
 def main():
     MODIFIERS_DIR.mkdir(parents=True, exist_ok=True)
     for name, donor in MODIFIERS.items():
-        svg = ('<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" '
-               'fill="currentColor">%s</svg>\n' % "".join(extract(donor)))
+        svg = (
+            '<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" '
+            'fill="currentColor">%s</svg>\n' % "".join(extract(donor))
+        )
         path = modifier_file(name)
         path.write_text(svg, encoding="utf-8", newline="\n")
         print("wrote %s (from %s)" % (rel(path), donor))

@@ -1,4 +1,3 @@
-
 import functools
 import json
 import os
@@ -12,6 +11,7 @@ from common.paths import CACHE
 
 IDA_LOCATION_FILE = CACHE / "ida_location.txt"
 
+
 def ida_user_dir():
     """%APPDATA%\\Hex-Rays\\IDA Pro, or ~/.idapro."""
     if sys.platform != "win32":
@@ -21,6 +21,7 @@ def ida_user_dir():
         raise ScriptError("APPDATA is not set; pass the IDA user directory explicitly")
     return Path(appdata, "Hex-Rays", "IDA Pro")
 
+
 def ida_exe(the_ida_dir: Path | None = None):
     """The IDA GUI executable of an install."""
     the_ida_dir = the_ida_dir if the_ida_dir is not None else ida_dir()
@@ -28,6 +29,7 @@ def ida_exe(the_ida_dir: Path | None = None):
     if not exe.is_file():
         raise ScriptError("%s not found" % exe)
     return exe
+
 
 def ida_python_dir(the_ida_dir: Path | None = None):
     """The install's IDAPython dir; raises ScriptError if it is not usable."""
@@ -38,7 +40,10 @@ def ida_python_dir(the_ida_dir: Path | None = None):
     for python_dir in (the_ida_dir / "python", the_ida_dir / "python" / "3"):
         if (python_dir / "ida_idaapi.py").is_file():
             return python_dir
-    raise ScriptError("%s is not a usable IDA install (no IDAPython modules in python/)" % ida_dir)
+    raise ScriptError(
+        "%s is not a usable IDA install (no IDAPython modules in python/)" % ida_dir
+    )
+
 
 @functools.cache
 def ida_dir() -> Path:
@@ -57,6 +62,7 @@ def ida_dir() -> Path:
             location = _ask_ida_install()
     return location
 
+
 def _configured_ida_install():
     """Paths.ida-install-dir from IDA's ida-config.json, or None."""
     try:
@@ -66,7 +72,7 @@ def _configured_ida_install():
     if not config.is_file():
         return None
     try:
-        data  = json.loads(config.read_text(encoding="utf-8"))  # pyright: ignore[reportAny]
+        data = json.loads(config.read_text(encoding="utf-8"))  # pyright: ignore[reportAny]
     except (OSError, ValueError) as e:
         raise ScriptError("%s: cannot read it: %s" % (config, e))
     paths = data.get("Paths") if isinstance(data, dict) else None  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
@@ -80,15 +86,17 @@ def _configured_ida_install():
         raise ScriptError("%s (from Paths.ida-install-dir in %s)" % (e, config))
     return location
 
+
 def _cached_ida_install():
     """The install in IDA_LOCATION_FILE, if that names a usable one."""
     if not IDA_LOCATION_FILE.is_file():
         return None
     location = Path(IDA_LOCATION_FILE.read_text(encoding="utf-8").strip())
     if not _is_ida_install(location):
-        print(f"{str(location)} is no longer a valid IDA install!")
+        print(f"{location!s} is no longer a valid IDA install!")
         return None
     return location
+
 
 def _newest_ida_install() -> Path | None:
     """The highest-versioned IDA Professional under Program Files, or None."""
@@ -106,6 +114,7 @@ def _newest_ida_install() -> Path | None:
             found.append((version_tuple, path))
     return max(found)[1] if found else None
 
+
 def _is_ida_install(location: Path):
     try:
         ida_python_dir(location)
@@ -113,13 +122,18 @@ def _is_ida_install(location: Path):
         return False
     return True
 
+
 def _ask_ida_install():
     """Ask for the install dir until it is a usable one; records it in
     IDA_LOCATION_FILE."""
-    print("Cannot automatically find IDA. Please manually enter the IDA install path (the directory containing ida.exe)")
+    print(
+        "Cannot automatically find IDA. Please manually enter the IDA install path (the directory containing ida.exe)"
+    )
     while True:
         try:
-            answer = input("Enter IDA install path (empty to cancel): ").strip().strip('"')
+            answer = (
+                input("Enter IDA install path (empty to cancel): ").strip().strip('"')
+            )
         except EOFError:
             answer = ""
         if not answer:

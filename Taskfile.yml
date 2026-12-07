@@ -30,6 +30,30 @@ tasks:
       - uv run scripts/build-plugin.py
       - uv run scripts/package.py
 
+  check:
+    desc: Check for issues
+    cmds:
+      - silent: true
+        cmd: |
+          if [ -n "$CI" ]; then
+            echo '==> checking uv.lock'
+            uv lock --check
+          else
+            echo '==> updating uv.lock'
+            uv lock
+          fi
+      # legacy issues - enable later
+      # - uv run --no-sync basedpyright --warnings
+      - uv run --no-sync ruff format src scripts --check
+      # legacy issues - enable later
+      # - uv run --no-sync ruff check
+      #
+  fix:
+    desc: Fix formatting issues
+    cmds:
+      - uv run ruff format src scripts
+      - uv run ruff check --fix
+
 
   clean:
     desc: Clean caches and outputs

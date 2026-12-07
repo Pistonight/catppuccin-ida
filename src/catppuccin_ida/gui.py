@@ -1,11 +1,14 @@
-from typing import override, Any
+from typing import Any, override
 
 import ida_idaapi
 import ida_kernwin
 
+from catppuccin_common.perf import Perf
 from catppuccin_ida.chrome import Chrome, theme_dir
 from catppuccin_ida.hexrays import Retagger
-from catppuccin_common.perf import perf
+
+PERF = Perf()
+
 
 class _UiHooks(ida_kernwin.UI_Hooks):
     def __init__(self, retagger: Retagger):
@@ -37,13 +40,12 @@ class Catppuccin(ida_idaapi.plugin_t):
     ui_hooks: _UiHooks | None = None
 
     def init(self):
-        with perf.measure("init: total", report=True):
+        with PERF.measure("init: total", report=True):
             directory = theme_dir()
             if directory is None:
                 return ida_idaapi.PLUGIN_SKIP
-            perf.start()
             self.chrome = Chrome(directory)
-            with perf.measure("init: pseudocode hooks", report=True):
+            with PERF.measure("init: pseudocode hooks", report=True):
                 self.retagger = Retagger()
                 self.retagger.start()
             self.ui_hooks = _UiHooks(self.retagger)
@@ -62,4 +64,4 @@ class Catppuccin(ida_idaapi.plugin_t):
             self.retagger.stop()
         if self.chrome is not None:
             self.chrome.stop()
-        perf.stop()
+        Perf.stop_all()

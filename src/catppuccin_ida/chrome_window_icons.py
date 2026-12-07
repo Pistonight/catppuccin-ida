@@ -12,25 +12,33 @@ import time
 import ida_kernwin
 from PySide6.QtCore import QEvent, QObject
 from PySide6.QtGui import QIcon, QPainter
-from PySide6.QtWidgets import QAbstractButton, QApplication, QLabel, QMenu, QStyle, QTabBar
+from PySide6.QtWidgets import (
+    QAbstractButton,
+    QApplication,
+    QLabel,
+    QMenu,
+    QStyle,
+    QTabBar,
+)
 
-from catppuccin_common.perf import perf
-
+from catppuccin_common.perf import Perf
 from catppuccin_ida.window_icons_gen import WINDOW_ICONS
 
+PERF = Perf()
+
 DOCK_WINDOW_CLASS = "IDADockWidget"
-DOCK_TITLE_CLASS = "DockWidgetTitle"         # header of a dock window alone in its area
+DOCK_TITLE_CLASS = "DockWidgetTitle"  # header of a dock window alone in its area
 DOCK_AREA_TITLE_CLASS = "DockAreaDragTitle"  # header of an area of tabbed dock windows
-DOCK_TAB_BAR_CLASS = "DockTabBar"            # tabs of dock windows sharing an area
+DOCK_TAB_BAR_CLASS = "DockTabBar"  # tabs of dock windows sharing an area
 # Header buttons, by tooltip -> icon path in the theme folder
 DOCK_BUTTON_ICONS = {
     "Close": "extra/window-close.svg",
     "Fullscreen": "extra/window-fullscreen.svg",
     "Float": "extra/window-float.svg",
 }
-WINDOWS_MENU = "Windows"                     # lists the open windows, with their icons
+WINDOWS_MENU = "Windows"  # lists the open windows, with their icons
 WATCHED_PROPERTY = "catppuccinWindowIcons"
-TITLE_PROPERTY = "catppuccinWindowTitle"     # on header icon labels
+TITLE_PROPERTY = "catppuccinWindowTitle"  # on header icon labels
 # Docks are looked for after IDA shows, hides or switches windows
 # (_WindowIconHooks); this catches the rest (e.g. docks re-tabbed by drag).
 DOCK_SCAN_FALLBACK_S = 2
@@ -50,9 +58,11 @@ class WindowIcons(QObject):
             file = os.path.join(theme_dir, *path.split("/"))
             return QIcon(file) if os.path.isfile(file) else None
 
-        self.icons = [(title, is_prefix, icon(path)) for title, is_prefix, path in WINDOW_ICONS]
+        self.icons = [
+            (title, is_prefix, icon(path)) for title, is_prefix, path in WINDOW_ICONS
+        ]
         self.button_icons = {tip: icon(path) for tip, path in DOCK_BUTTON_ICONS.items()}
-        self.stale = True            # docks may have changed since the last scan
+        self.stale = True  # docks may have changed since the last scan
         self.last_scan = 0.0
         self.hooks = _WindowIconHooks(self)
         self.hooks.hook()
@@ -102,7 +112,7 @@ class WindowIcons(QObject):
         labels = title.findChildren(QLabel)
         text = next((label.text() for label in labels if label.text()), "")
         for label in labels:
-            if not label.text():                 # the icon, next to the title label
+            if not label.text():  # the icon, next to the title label
                 # for _paint_label
                 if label.property(TITLE_PROPERTY) != text:
                     label.setProperty(TITLE_PROPERTY, text)
@@ -119,8 +129,11 @@ class WindowIcons(QObject):
 
     def _fix_tabs(self, bar):
         for i in range(bar.count()):
-            _set_icon(self.icon(bar.tabText(i)), lambda: bar.tabIcon(i),
-                      lambda icon: bar.setTabIcon(i, icon))
+            _set_icon(
+                self.icon(bar.tabText(i)),
+                lambda: bar.tabIcon(i),
+                lambda icon: bar.setTabIcon(i, icon),
+            )
 
     def _fix_menu(self, menu):
         """The Windows menu's entries are named after the windows' titles."""
@@ -130,14 +143,14 @@ class WindowIcons(QObject):
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.Show and isinstance(watched, QMenu):
             try:
-                with perf.measure("window icons: menu"):
-                    self._fix_menu(watched)      # IDA refills it on aboutToShow
+                with PERF.measure("window icons: menu"):
+                    self._fix_menu(watched)  # IDA refills it on aboutToShow
             except RuntimeError:
                 pass
             return False
         if event.type() != QEvent.Type.Paint:
             return False
-        with perf.measure("window icons: paint " + type(watched).__name__):
+        with PERF.measure("window icons: paint " + type(watched).__name__):
             return self._paint_event(watched)
 
     def _paint_event(self, watched):
@@ -145,10 +158,14 @@ class WindowIcons(QObject):
             if isinstance(watched, QTabBar):
                 self._fix_tabs(watched)
             elif isinstance(watched, QAbstractButton):
-                _set_icon(self.button_icons.get(watched.toolTip()), watched.icon, watched.setIcon)
+                _set_icon(
+                    self.button_icons.get(watched.toolTip()),
+                    watched.icon,
+                    watched.setIcon,
+                )
             elif isinstance(watched, QLabel):
                 return self._paint_label(watched)
-        except RuntimeError:                     # widget deleted under us: paint normally
+        except RuntimeError:  # widget deleted under us: paint normally
             pass
         return False
 
@@ -163,7 +180,7 @@ class WindowIcons(QObject):
         # label paints, re-wraps it and PySide took it for deleted.)
         icon = self.icon(str(label.property(TITLE_PROPERTY) or ""))
         if icon is None:
-            return False                         # unknown window: paint normally
+            return False  # unknown window: paint normally
         size = pixmap.deviceIndependentSize().toSize()
         rect = QStyle.alignedRect(rect_args[0], rect_args[1], size, rect_args[2])
         painter = QPainter(label)
@@ -174,7 +191,13 @@ class WindowIcons(QObject):
 
 def _menu_text(text):
     """A menu or action text without its & mnemonics and tab-separated shortcut."""
-    return text.split("\t")[0].replace("&&", "\0").replace("&", "").replace("\0", "&").strip()
+    return (
+        text.split("\t")[0]
+        .replace("&&", "\0")
+        .replace("&", "")
+        .replace("\0", "&")
+        .strip()
+    )
 
 
 def _set_icon(icon, get, set_):

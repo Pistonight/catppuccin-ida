@@ -4,15 +4,15 @@ Build extra package files and zip the package
 
 import zipfile
 
+from common.config import load_version
+
 # pyright: reportImplicitRelativeImport=false
 from common.errors import run
-from common.paths import DIST_IDA, DIST
-from common.config import load_version
+from common.paths import DIST, DIST_IDA
 
 
 def main():
-    version = load_version();
-
+    version = load_version()
     zip_name = f"catppuccin-ida-v{version}.zip"
     zip_out_path = DIST / zip_name
     files = sorted(p for p in DIST_IDA.rglob("*") if p.is_file())

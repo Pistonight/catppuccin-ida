@@ -25,12 +25,17 @@ UNINSTALL_ITEMS = [
     Path("plugins", "catppuccin"),
 ]
 
+
 def main():
     if len(sys.argv) > 2:
         raise ScriptError("usage: ./x uninstall [IDA_USER_DIR]")
-    target = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else default_ida_user_dir()
+    target = (
+        Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else default_ida_user_dir()
+    )
     if not target.is_dir():
-        raise ScriptError("%s does not exist (is IDA installed? or pass the directory)" % target)
+        raise ScriptError(
+            "%s does not exist (is IDA installed? or pass the directory)" % target
+        )
     removed = 0
     for item in UNINSTALL_ITEMS:
         path = target / item

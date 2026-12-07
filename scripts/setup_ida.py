@@ -7,9 +7,10 @@ see the ida_* modules. The install comes from common.paths.ida_dir().
 import sysconfig
 from pathlib import Path
 
+from _paths_ida import ida_python_dir
+
 # pyright: reportImplicitRelativeImport=false
 from common.errors import run
-from _paths_ida import ida_python_dir
 
 
 def main():

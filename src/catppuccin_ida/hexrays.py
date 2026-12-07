@@ -32,33 +32,41 @@ from typing import Final, override
 import ida_bytes
 import ida_funcs
 import ida_hexrays
-from ida_hexrays import cfunc_t
 import ida_idaapi
 import ida_lines
 import ida_nalt
 import ida_name
 import ida_typeinf
+from ida_hexrays import cfunc_t
+from ida_lines import (
+    COLOR_ADDR_SIZE,
+    SCOLOR_ADDR,
+    SCOLOR_ESC,
+    SCOLOR_INV,
+    SCOLOR_OFF,
+    SCOLOR_ON,
+)  # pyright: ignore[reportUnknownVariableType]
 
-from ida_lines import SCOLOR_ON, SCOLOR_OFF, SCOLOR_ESC, SCOLOR_INV, SCOLOR_ADDR, COLOR_ADDR_SIZE  # pyright: ignore[reportUnknownVariableType]
+from catppuccin_common.perf import Perf
 
-from catppuccin_common.perf import perf
+PERF = Perf()
 
 
 # Kill switch for debugging
 ENABLED = True
 
 # Tags as Hex-Rays emits them
-INTAG_KEYWORD = ida_lines.SCOLOR_KEYWORD    # keywords, numbers, labels
-INTAG_SYMBOL = ida_lines.SCOLOR_SYMBOL      # operators, delimiters, member names
-INTAG_VAR = ida_lines.SCOLOR_LIBNAME        # local variables (and // reg comments)
-INTAG_VAR2 = ida_lines.SCOLOR_VOIDOP        # some argument uses
-INTAG_STRING = ida_lines.SCOLOR_LOCNAME     # string and char literals
-INTAG_COMMENT = ida_lines.SCOLOR_NUMBER     # comments
-INTAG_TYPE = ida_lines.SCOLOR_HIDNAME       # casts, function header
-INTAG_DECL = ida_lines.SCOLOR_REG           # local variable declarations
+INTAG_KEYWORD = ida_lines.SCOLOR_KEYWORD  # keywords, numbers, labels
+INTAG_SYMBOL = ida_lines.SCOLOR_SYMBOL  # operators, delimiters, member names
+INTAG_VAR = ida_lines.SCOLOR_LIBNAME  # local variables (and // reg comments)
+INTAG_VAR2 = ida_lines.SCOLOR_VOIDOP  # some argument uses
+INTAG_STRING = ida_lines.SCOLOR_LOCNAME  # string and char literals
+INTAG_COMMENT = ida_lines.SCOLOR_NUMBER  # comments
+INTAG_TYPE = ida_lines.SCOLOR_HIDNAME  # casts, function header
+INTAG_DECL = ida_lines.SCOLOR_REG  # local variable declarations
 INTAG_NAMES = (
-    ida_lines.SCOLOR_DEMNAME,            # functions and globals
-    ida_lines.SCOLOR_IMPNAME,            # imports
+    ida_lines.SCOLOR_DEMNAME,  # functions and globals
+    ida_lines.SCOLOR_IMPNAME,  # imports
     ida_lines.SCOLOR_CNAME,
     ida_lines.SCOLOR_CODNAME,
     ida_lines.SCOLOR_DNAME,
@@ -70,7 +78,7 @@ OUTTAG_KEYWORD = ida_lines.SCOLOR_KEYWORD
 # Not SCOLOR_NUMBER: Hex-Rays prints its comments with that tag (HR_COMMENT)
 # and takes a number under it for a comment, which drops the number actions
 # (Decimal, Char, Enum, ...) from the context menu.
-OUTTAG_NUMBER = ida_lines.SCOLOR_DNUM # note it's not SCOLOR_NUMBER
+OUTTAG_NUMBER = ida_lines.SCOLOR_DNUM  # note it's not SCOLOR_NUMBER
 
 
 OUTTAG_STRING = ida_lines.SCOLOR_STRING
@@ -85,25 +93,97 @@ OUTTAG_TYPE = ida_lines.SCOLOR_HIDNAME
 OUTTAG_OPERATOR = ida_lines.SCOLOR_ASMDIR
 OUTTAG_DELIMITER = ida_lines.SCOLOR_SYMBOL
 OUTTAG_LABEL = ida_lines.SCOLOR_ALTOP
-OUTTAG_BUILTIN = ida_lines.SCOLOR_REG          # `this`
+OUTTAG_BUILTIN = ida_lines.SCOLOR_REG  # `this`
 
 KEYWORDS = {
-    "if", "else", "while", "for", "do", "switch", "case", "default", "break",
-    "continue", "return", "goto", "sizeof", "__asm", "try", "catch", "throw",
+    "if",
+    "else",
+    "while",
+    "for",
+    "do",
+    "switch",
+    "case",
+    "default",
+    "break",
+    "continue",
+    "return",
+    "goto",
+    "sizeof",
+    "__asm",
+    "try",
+    "catch",
+    "throw",
 }
 CONSTANTS = {"nullptr", "true", "false", "NULL"}
 TYPE_KEYWORDS = {
-    "const", "volatile", "struct", "union", "enum", "class", "static",
-    "__cdecl", "__stdcall", "__fastcall", "__thiscall", "__usercall",
-    "__userpurge", "__pascal", "__vectorcall", "__golang", "__swiftcall",
-    "__spoils", "__noreturn", "__hidden", "__return_ptr", "__struct_ptr",
-    "__shifted", "__unaligned", "__ptr32", "__ptr64", "__restrict",
-    "__far", "__near", "__high", "operator",
+    "const",
+    "volatile",
+    "struct",
+    "union",
+    "enum",
+    "class",
+    "static",
+    "__cdecl",
+    "__stdcall",
+    "__fastcall",
+    "__thiscall",
+    "__usercall",
+    "__userpurge",
+    "__pascal",
+    "__vectorcall",
+    "__golang",
+    "__swiftcall",
+    "__spoils",
+    "__noreturn",
+    "__hidden",
+    "__return_ptr",
+    "__struct_ptr",
+    "__shifted",
+    "__unaligned",
+    "__ptr32",
+    "__ptr64",
+    "__restrict",
+    "__far",
+    "__near",
+    "__high",
+    "operator",
 }
 OPERATORS = {
-    "=", "==", "!=", "<", ">", "<=", ">=", "+", "-", "*", "/", "%", "&", "|",
-    "^", "~", "!", "&&", "||", "<<", ">>", "+=", "-=", "*=", "/=", "%=", "&=",
-    "|=", "^=", "<<=", ">>=", "++", "--", "->", "?",
+    "=",
+    "==",
+    "!=",
+    "<",
+    ">",
+    "<=",
+    ">=",
+    "+",
+    "-",
+    "*",
+    "/",
+    "%",
+    "&",
+    "|",
+    "^",
+    "~",
+    "!",
+    "&&",
+    "||",
+    "<<",
+    ">>",
+    "+=",
+    "-=",
+    "*=",
+    "/=",
+    "%=",
+    "&=",
+    "|=",
+    "^=",
+    "<<=",
+    ">>=",
+    "++",
+    "--",
+    "->",
+    "?",
 }
 
 NUMBER_RE = re.compile(
@@ -115,20 +195,21 @@ MACRO_RE = re.compile(r"_*[A-Z][A-Z0-9_]*$")
 TYPE_TOKEN_RE = re.compile(r"~?[\w$]+(?:::~?[\w$]+)*|\s+|[^\w\s$~]|~")
 
 # Kinds of _tokenize tokens. Plain ints: faster to compare than Enum members.
-TOK_ON: Final = 0      # SCOLOR_ON + tag; value is the tag
-TOK_OFF: Final = 1     # SCOLOR_OFF + tag; value is the tag
-TOK_RAW: Final = 2     # escape/address/inverse sequence, copied as is
-TOK_TEXT: Final = 3    # printed text
+TOK_ON: Final = 0  # SCOLOR_ON + tag; value is the tag
+TOK_OFF: Final = 1  # SCOLOR_OFF + tag; value is the tag
+TOK_RAW: Final = 2  # escape/address/inverse sequence, copied as is
+TOK_TEXT: Final = 3  # printed text
 
 
 class Retagger:
     """Owns the Hex-Rays hooks. The decompiler is only available once a
     database is open, so start() is retried on every database open."""
+
     class Hook(ida_hexrays.Hexrays_Hooks):
         @override
         def func_printed(self, cfunc: cfunc_t):
             try:
-                with perf.measure("pseudocode: retag"):
+                with PERF.measure("pseudocode: retag"):
                     retag_cfunc(cfunc)
             except Exception:
                 traceback.print_exc()
@@ -147,10 +228,12 @@ class Retagger:
             self.hooks.unhook()
             self.hooks = None
 
+
 def retag_cfunc(cfunc: cfunc_t):
     lvars: set[str] = {lv.name for lv in cfunc.get_lvars()}  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
     for sl in cfunc.get_pseudocode():  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
         sl.line = retag_line(sl.line, lvars)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+
 
 def retag_line(line: str, lvars: set[str]):
     toks = _tokenize(line)
@@ -166,7 +249,7 @@ def retag_line(line: str, lvars: set[str]):
 
     out: list[str] = []
     stack: list[str] = []
-    in_comment = False      # `//` runs to the end of the line
+    in_comment = False  # `//` runs to the end of the line
     for i, (kind, val) in enumerate(toks):
         if kind == TOK_ON:
             stack.append(val)
@@ -194,7 +277,6 @@ def retag_line(line: str, lvars: set[str]):
     return "".join(out)
 
 
-
 def _tokenize(line: str) -> list[tuple[int, str]]:
     """Split a tagged line into (TOK_*, value) tokens."""
     toks: list[tuple[int, str]] = []
@@ -211,7 +293,7 @@ def _tokenize(line: str) -> list[tuple[int, str]]:
         if c == SCOLOR_ON and i + 1 < n:
             flush()
             if line[i + 1] == SCOLOR_ADDR:
-                toks.append((TOK_RAW, line[i:i + 2 + COLOR_ADDR_SIZE]))
+                toks.append((TOK_RAW, line[i : i + 2 + COLOR_ADDR_SIZE]))
                 i += 2 + COLOR_ADDR_SIZE
             else:
                 toks.append((TOK_ON, line[i + 1]))
@@ -222,7 +304,7 @@ def _tokenize(line: str) -> list[tuple[int, str]]:
             i += 2
         elif c == SCOLOR_ESC and i + 1 < n:
             flush()
-            toks.append((TOK_RAW, line[i:i + 2]))
+            toks.append((TOK_RAW, line[i : i + 2]))
             i += 2
         elif c == SCOLOR_INV:
             flush()
@@ -254,7 +336,7 @@ def _classify(tag, text, next_text, lvars) -> list[tuple[str | None, str]]:
 
     if tag == INTAG_SYMBOL:
         if IDENT_RE.match(word):
-            return [(OUTTAG_VARIABLE, text)]           # member name
+            return [(OUTTAG_VARIABLE, text)]  # member name
         if word in OPERATORS:
             return [(OUTTAG_OPERATOR, text)]
         return [(OUTTAG_DELIMITER, text)]
@@ -309,11 +391,10 @@ def _split_type(text, next_text, lvars):
             else:
                 pieces.append((OUTTAG_TYPE, tok))
         elif tok in ("*", "&"):
-            pieces.append((OUTTAG_OPERATOR, tok))     # pointer / reference marks
+            pieces.append((OUTTAG_OPERATOR, tok))  # pointer / reference marks
         else:
             pieces.append((OUTTAG_DELIMITER, tok))
     return pieces
-
 
 
 def _is_comment(text: str) -> bool:

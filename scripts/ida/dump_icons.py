@@ -33,7 +33,7 @@ META_FILE = ROOT / "src" / "ida" / "icon_meta.yaml"
 OUT_DIR = ROOT / ".cache" / "ida-icon-dump"
 MENU_PREFIX = ":/IDAG/resources/menu/"
 IMAGE_SUFFIXES = (".svg", ".png")
-QT_OWN_PREFIX = ":/qt-project.org/"     # Qt's own style images
+QT_OWN_PREFIX = ":/qt-project.org/"  # Qt's own style images
 UNNAMED_PATH = "action_ids/%d.svg"
 
 HEADER = """\
@@ -63,7 +63,7 @@ def resource_images():
 
 def table_key(path):
     """:/<prefix>/<key> -> <key>, the way IDA's load_icon() names icons."""
-    parts = path[len(":/"):].split("/", 1)
+    parts = path[len(":/") :].split("/", 1)
     return parts[1] if len(parts) == 2 else None
 
 
@@ -87,8 +87,12 @@ def copy_resource(path, target):
 
 def yaml_str(text):
     """A YAML scalar: plain when safe, else double-quoted."""
-    if text and all(c.isalnum() or c in "/._-:" for c in text) and not text[0].isdigit() \
-            and not text.endswith(":"):
+    if (
+        text
+        and all(c.isalnum() or c in "/._-:" for c in text)
+        and not text[0].isdigit()
+        and not text.endswith(":")
+    ):
         return text
     return '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -102,9 +106,9 @@ def dump():
     table = icon_table(paths)
     tabled = set(path for _, path in table.values())
 
-    entries = {}                       # path -> (map_by_action, [action])
+    entries = {}  # path -> (map_by_action, [action])
     for key, _ in table.values():
-        entries[key] = (False, [])     # also icons no action shows (e.g. window icons)
+        entries[key] = (False, [])  # also icons no action shows (e.g. window icons)
     for name in ida_kernwin.get_registered_actions():
         ok, icon_id = ida_kernwin.get_action_icon(name)
         if not ok or icon_id < 0:
@@ -129,22 +133,40 @@ def dump():
     for path in paths:
         if not path.startswith(QT_OWN_PREFIX) and table_key(path):
             by_key[table_key(path)].append(path)
-    clashes = ["%s is the path of %s" % (key, ", ".join(c)) for key, c in sorted(by_key.items()) if len(c) > 1]
+    clashes = [
+        "%s is the path of %s" % (key, ", ".join(c))
+        for key, c in sorted(by_key.items())
+        if len(c) > 1
+    ]
 
     for key, path in table.values():
         copy_resource(path, OUT_DIR / "svg" / key)
     for path in paths:
         if path not in tabled:
-            copy_resource(path, OUT_DIR / "untabled" / path[len(":/"):])
-    names = [p[len(MENU_PREFIX):] for p in paths if p.startswith(MENU_PREFIX)
-             and "/" not in p[len(MENU_PREFIX):] and p.endswith(".svg")
-             and not p[len(MENU_PREFIX):-len(".svg")].isdigit()]
-    (OUT_DIR / "icons.txt").write_text("".join(n + "\n" for n in names), encoding="utf-8", newline="\n")
+            copy_resource(path, OUT_DIR / "untabled" / path[len(":/") :])
+    names = [
+        p[len(MENU_PREFIX) :]
+        for p in paths
+        if p.startswith(MENU_PREFIX)
+        and "/" not in p[len(MENU_PREFIX) :]
+        and p.endswith(".svg")
+        and not p[len(MENU_PREFIX) : -len(".svg")].isdigit()
+    ]
+    (OUT_DIR / "icons.txt").write_text(
+        "".join(n + "\n" for n in names), encoding="utf-8", newline="\n"
+    )
     (OUT_DIR / "summary.txt").write_text(
-        "".join(line + "\n" for line in [
-            "%d icons in the table, %d unnamed (map_by_action)"
-            % (len(table), sum(1 for by_action, _ in entries.values() if by_action))] + clashes),
-        encoding="utf-8", newline="\n")
+        "".join(
+            line + "\n"
+            for line in [
+                "%d icons in the table, %d unnamed (map_by_action)"
+                % (len(table), sum(1 for by_action, _ in entries.values() if by_action))
+            ]
+            + clashes
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 try:
@@ -152,8 +174,10 @@ try:
         shutil.rmtree(OUT_DIR)
     OUT_DIR.mkdir(parents=True)
     if os.environ.get("CATPPUCCIN_DISABLE") != "1":
-        raise RuntimeError("run through ./x dump-icons (CATPPUCCIN_DISABLE=1 keeps the "
-                           "catppuccin plugin from replacing the icons being dumped)")
+        raise RuntimeError(
+            "run through ./x dump-icons (CATPPUCCIN_DISABLE=1 keeps the "
+            "catppuccin plugin from replacing the icons being dumped)"
+        )
     dump()
 except Exception:
     (OUT_DIR / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")

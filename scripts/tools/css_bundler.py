@@ -14,8 +14,8 @@ BANNER_RULE = "-" * 66
 
 
 class CssBundle(NamedTuple):
-    source: str     # the bundled CSS (no trailing newline)
-    files: list     # paths of the bundled files, in order
+    source: str  # the bundled CSS (no trailing newline)
+    files: list  # paths of the bundled files, in order
 
 
 def css_banner(title):

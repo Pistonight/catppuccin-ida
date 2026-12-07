@@ -23,7 +23,6 @@ Writes .cache/dynamic_icons_probe.txt.
 """
 
 import hashlib
-import os
 import time
 import traceback
 from pathlib import Path
@@ -56,7 +55,7 @@ def class_name(obj):
 
 def fingerprint_image(image):
     image = image.convertToFormat(QImage.Format.Format_ARGB32)
-    data = bytes(image.constBits())[:image.sizeInBytes()]
+    data = bytes(image.constBits())[: image.sizeInBytes()]
     return image.width(), image.height(), hashlib.sha1(data).digest()
 
 
@@ -65,7 +64,13 @@ def fingerprint_icon(icon, size, scale):
 
 
 def menu_text(value):
-    return value.split("\t")[0].replace("&&", "\0").replace("&", "").replace("\0", "&").strip()
+    return (
+        value.split("\t")[0]
+        .replace("&&", "\0")
+        .replace("&", "")
+        .replace("\0", "&")
+        .strip()
+    )
 
 
 def resources():
@@ -74,8 +79,12 @@ def resources():
     it = QDirIterator(":/", QDirIterator.IteratorFlag.Subdirectories)
     while it.hasNext():
         resource = it.next()
-        parts = resource[len(":/"):].split("/", 1)
-        if len(parts) == 2 and resource.endswith((".svg", ".png")) and not resource.startswith(":/qt-project.org/"):
+        parts = resource[len(":/") :].split("/", 1)
+        if (
+            len(parts) == 2
+            and resource.endswith((".svg", ".png"))
+            and not resource.startswith(":/qt-project.org/")
+        ):
             found.setdefault(parts[1], resource)
     return found
 
@@ -89,18 +98,20 @@ try:
     assert isinstance(app, QApplication)
     scale = app.devicePixelRatio()
     images = resources()
-    table = {}                                  # id -> path
+    table = {}  # id -> path
     for path in images:
         icon_id = ida_kernwin.get_icon_id_by_name(path)
         if icon_id >= 0:
             table.setdefault(icon_id, path)
-    by_print = {}                               # fingerprint -> path
+    by_print = {}  # fingerprint -> path
     for path, resource in sorted(images.items()):
         icon = QIcon(resource)
         for size in SIZES:
             by_print.setdefault(fingerprint_icon(icon, size, scale), path)
-    log("theme dir: %s; scale %g; %d resource images, %d in the icon table"
-        % (THEME_DIR, scale, len(images), len(table)))
+    log(
+        "theme dir: %s; scale %g; %d resource images, %d in the icon table"
+        % (THEME_DIR, scale, len(images), len(table))
+    )
 
     def identify(icon):
         if icon is None or icon.isNull():
@@ -112,7 +123,7 @@ try:
         return None
 
     # 1. actions still showing a built-in icon
-    labels = {}                                 # menu text -> [action]
+    labels = {}  # menu text -> [action]
     log("")
     log("== 1. actions showing one of IDA's built-in icons (not replaced)")
     start = time.perf_counter()
@@ -121,9 +132,14 @@ try:
     elapsed = (time.perf_counter() - start) * 1000
     for action in sorted(actions):
         ok, icon_id = icons[action]
-        labels.setdefault(menu_text(ida_kernwin.get_action_label(action) or ""), []).append(action)
+        labels.setdefault(
+            menu_text(ida_kernwin.get_action_label(action) or ""), []
+        ).append(action)
         if ok and icon_id in table:
-            log("  %s: #%d %s (%s)" % (action, icon_id, table[icon_id], theme_status(table[icon_id])))
+            log(
+                "  %s: #%d %s (%s)"
+                % (action, icon_id, table[icon_id], theme_status(table[icon_id]))
+            )
 
     # 2. menu entries and submenus drawing one of IDA's resources
     log("")
@@ -141,8 +157,17 @@ try:
             path = identify(entry.icon())
             if path is not None:
                 kind = "submenu" if entry.menu() is not None else "entry"
-                log("  %s > %s [%s]: %s (%s); actions with this label: %s"
-                    % (where, label, kind, path, theme_status(path), ", ".join(labels.get(label, [])) or "-"))
+                log(
+                    "  %s > %s [%s]: %s (%s); actions with this label: %s"
+                    % (
+                        where,
+                        label,
+                        kind,
+                        path,
+                        theme_status(path),
+                        ", ".join(labels.get(label, [])) or "-",
+                    )
+                )
             walk(entry.menu(), where + " > " + label)
         menu.aboutToHide.emit()
 
@@ -165,12 +190,22 @@ try:
         path = identify(icon)
         if path is not None:
             parent = w.parentWidget()
-            log("  %s (parent %s) tooltip=%r text=%r: %s (%s)"
-                % (class_name(w), class_name(parent) if parent else "-", w.toolTip(),
-                   w.text() if isinstance(w, (QAbstractButton, QLabel)) else "", path, theme_status(path)))
+            log(
+                "  %s (parent %s) tooltip=%r text=%r: %s (%s)"
+                % (
+                    class_name(w),
+                    class_name(parent) if parent else "-",
+                    w.toolTip(),
+                    w.text() if isinstance(w, (QAbstractButton, QLabel)) else "",
+                    path,
+                    theme_status(path),
+                )
+            )
 
     log("")
-    log("== 4. get_action_icon() over all %d actions: %.1f ms" % (len(actions), elapsed))
+    log(
+        "== 4. get_action_icon() over all %d actions: %.1f ms" % (len(actions), elapsed)
+    )
 except Exception:
     log(traceback.format_exc())
 

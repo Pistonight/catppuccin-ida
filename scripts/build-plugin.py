@@ -15,15 +15,17 @@ common.perf import perf`), never relatively.
 import json
 import shutil
 
-from common.errors import run
-from common.paths import DIST_IDA, SRC, ROOT
 from common.config import load_version
+from common.errors import run
+from common.paths import DIST_IDA, ROOT, SRC
 
 ENTRY_POINTS = ("catppuccin_ida_main.py", "catppuccin_ida_gui.py")
 PACKAGES = ("catppuccin_common", "catppuccin_ida")
 
+
 def build_plugin():
     build_plugin_ida()
+
 
 def build_plugin_ida():
     plugin_dist_dir = DIST_IDA / "plugins" / "catppuccin"
@@ -37,13 +39,19 @@ def build_plugin_ida():
         dest = plugin_dist_dir / package
         if dest.exists():
             shutil.rmtree(dest)
-        shutil.copytree(SRC / package, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.yaml"))
+        shutil.copytree(
+            SRC / package,
+            dest,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.yaml"),
+        )
         print(f"copied {package}/")
 
     version = load_version()
     ida_plugin_manifest = json.loads((ROOT / "ida-plugin.json").read_text())  # pyright: ignore[reportAny]
     ida_plugin_manifest["plugin"]["version"] = version
-    (plugin_dist_dir / "ida-plugin.json").write_text(json.dumps(ida_plugin_manifest, indent=2, ensure_ascii=True), newline='\n')
+    (plugin_dist_dir / "ida-plugin.json").write_text(
+        json.dumps(ida_plugin_manifest, indent=2, ensure_ascii=True), newline="\n"
+    )
     print("built ida-plugin.json")
 
 

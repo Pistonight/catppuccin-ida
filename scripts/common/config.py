@@ -16,16 +16,19 @@ import re
 import yaml
 
 from .errors import ScriptError
-from .paths import ROOT, CONFIG_FILE, rel
+from .paths import CONFIG_FILE, ROOT, rel
 
 # Config sections holding roles, one per build that uses them
-CSS_ROLES = "roles"                # the CSS (ctp-r-* in the theme)
-PYTHON_COLORS = "python-colors"    # the plugin, via src/color_gen.py (scripts/build-css.py)
-ICON_COLORS = "icon-colors"        # generated SVGs (scripts/build-icons.py)
+CSS_ROLES = "roles"  # the CSS (ctp-r-* in the theme)
+PYTHON_COLORS = (
+    "python-colors"  # the plugin, via src/color_gen.py (scripts/build-css.py)
+)
+ICON_COLORS = "icon-colors"  # generated SVGs (scripts/build-icons.py)
 
 NAME_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
 DEFAULT_TINT_BASE = "c-base"
+
 
 def load_version() -> str:
     return (ROOT / "VERSION").read_text().strip()
@@ -37,7 +40,10 @@ def _fail(msg):
 
 def _check_name(name, where):
     if not isinstance(name, str) or not NAME_RE.fullmatch(name):
-        _fail("%s: invalid name %r (lowercase words joined by single dashes)" % (where, name))
+        _fail(
+            "%s: invalid name %r (lowercase words joined by single dashes)"
+            % (where, name)
+        )
 
 
 def load_config():
@@ -48,14 +54,21 @@ def load_config():
         data = yaml.safe_load(f)
     if not isinstance(data, dict):
         _fail("expected a mapping at the top level")
-    for section in ("palette", "tints", "definitions", CSS_ROLES, PYTHON_COLORS, ICON_COLORS):
+    for section in (
+        "palette",
+        "tints",
+        "definitions",
+        CSS_ROLES,
+        PYTHON_COLORS,
+        ICON_COLORS,
+    ):
         if not isinstance(data.get(section), dict):
             _fail("missing section `%s`" % section)
     return data
 
 
 def _rgb(hex_color):
-    return tuple(int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return tuple(int(hex_color[i : i + 2], 16) for i in (1, 3, 5))
 
 
 def _format_alpha(alpha):
@@ -73,7 +86,11 @@ def colors(config):
         out[name] = value.lower()
 
     def palette_rgb(ref, where):
-        if not isinstance(ref, str) or not ref.startswith("c-") or ref[2:] not in config["palette"]:
+        if (
+            not isinstance(ref, str)
+            or not ref.startswith("c-")
+            or ref[2:] not in config["palette"]
+        ):
             _fail("%s: %r is not a palette colour (c-<name>)" % (where, ref))
         return _rgb(out[ref[2:]])
 
@@ -83,14 +100,22 @@ def colors(config):
         if name in out:
             _fail("%s: name already used by the palette" % where)
         if not isinstance(tint, dict) or "color" not in tint:
-            _fail("%s: expected { color: c-<name>, amount: x } or { color: ..., alpha: x }" % where)
+            _fail(
+                "%s: expected { color: c-<name>, amount: x } or { color: ..., alpha: x }"
+                % where
+            )
         color = palette_rgb(tint["color"], where + ".color")
         if ("amount" in tint) == ("alpha" in tint):
-            _fail("%s: give exactly one of `amount` (blend) or `alpha` (translucent)" % where)
+            _fail(
+                "%s: give exactly one of `amount` (blend) or `alpha` (translucent)"
+                % where
+            )
         if "alpha" in tint:
             if "onto" in tint:
                 _fail("%s: `onto` only applies to `amount` tints" % where)
-            out[name] = "rgba(%d, %d, %d, %s)" % (color + (_format_alpha(tint["alpha"]),))
+            out[name] = "rgba(%d, %d, %d, %s)" % (
+                color + (_format_alpha(tint["alpha"]),)
+            )
         else:
             base = palette_rgb(tint.get("onto", DEFAULT_TINT_BASE), where + ".onto")
             amount = tint["amount"]
@@ -105,7 +130,10 @@ def _check_ref(ref, allowed, known, where):
         kind, _, name = ref.partition("-")
         if kind in allowed and name in known[kind]:
             return
-    _fail("%s: %r must refer to %s" % (where, ref, " or ".join("%s-<name>" % k for k in allowed)))
+    _fail(
+        "%s: %r must refer to %s"
+        % (where, ref, " or ".join("%s-<name>" % k for k in allowed))
+    )
 
 
 def definitions(config, color_values):

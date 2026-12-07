@@ -62,7 +62,7 @@ src/
                          there is no GUI or CATPPUCCIN_DISABLE=1, else imports catppuccin_ida_gui
   catppuccin_ida_gui.py  the plugin itself (Catppuccin); copied with common/ and ida/
   common/
-    perf.py              timings printed to IDA's output (PERF_ENABLED)
+    perf.py              timings printed to IDA's output (`PERF = Perf().enable()` per module)
     color_gen.py         GENERATED (gitignored) colours for the plugin, from `python-colors`
   ida/                   IDA plugin modules (`src/ida/chrome.py` is `ida.chrome`)
     hexrays.py           re-tags Hex-Rays pseudocode (see "Pseudocode")
@@ -236,7 +236,7 @@ the entry points `catppuccin_ida.py` and `catppuccin_ida_gui.py`, and the
 Import rules, as IDA puts the plugin folder on `sys.path` and loads the
 entry points as top-level modules (not a package):
 - Import `src/` modules absolutely, from `src/`: `from ida.chrome import
-  Chrome`, `from common.perf import perf`. Never relative (`from .chrome`,
+  Chrome`, `from common.perf import Perf`. Never relative (`from .chrome`,
   `from ..common.perf`): there is no parent package. Pyright resolves them
   through the `src` execution environment in `pyrightconfig.json`.
 - `*_gen` modules are generated and must exist (run `build-css` and
