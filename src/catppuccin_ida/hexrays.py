@@ -2,27 +2,8 @@
 Pseudocode colours: re-tag Hex-Rays output for the catppuccin theme.
 
 Hex-Rays prints pseudocode with only a handful of IDA colour tags and reuses
-each one for unrelated things: keywords, numbers and labels share KEYWORD;
-member names, operators and brackets share SYMBOL; function names and globals
-share DEMNAME; a declaration such as `int v3` is a single span. A theme can
-only colour per tag, so we re-tag every printed line so that each
-kind of token gets a tag of its own, which theme.css then colours:
-
-    token                    tag          theme property
-    keyword (if, return)     KEYWORD      line-fg-keyword
-    number, nullptr          DNUM         line-fg-numlit-in-data
-    string / char            STRING/CHAR  line-fg-strlit-in-insn / charlit-in-insn
-    comment                  REGCMT       line-fg-regular-comment
-    variable, member         LOCNAME      line-fg-locvar
-    function                 CNAME        line-fg-code-name
-    imported function        IMPNAME      line-fg-import-name
-    global variable          DNAME        line-fg-regular-data-name
-    macro (LODWORD, BYTE1)   MACRO        line-fg-macro
-    type                     HIDNAME      line-fg-hidden
-    operator (= == + ->)     ASMDIR       line-fg-asm-directive
-    delimiter (( ) ; , .)    SYMBOL       line-fg-punctuation
-    label (LABEL_12)         ALTOP        line-fg-alt-opnd
-    this                     REG          line-fg-register-name
+each one for unrelated things. A theme can only colour per tag, so we re-tag
+every printed line so that each kind of token gets a tag of its own, which theme.css then colors.
 """
 
 import re
@@ -40,16 +21,16 @@ import ida_typeinf
 from ida_hexrays import cfunc_t
 from ida_lines import (
     COLOR_ADDR_SIZE,
-    SCOLOR_ADDR,
-    SCOLOR_ESC,
-    SCOLOR_INV,
-    SCOLOR_OFF,
-    SCOLOR_ON,
-)  # pyright: ignore[reportUnknownVariableType]
+    SCOLOR_ADDR,  # pyright: ignore[reportUnknownVariableType]
+    SCOLOR_ESC,  # pyright: ignore[reportUnknownVariableType]
+    SCOLOR_INV,  # pyright: ignore[reportUnknownVariableType]
+    SCOLOR_OFF,  # pyright: ignore[reportUnknownVariableType]
+    SCOLOR_ON,  # pyright: ignore[reportUnknownVariableType]
+)
 
 from catppuccin_common.perf import Perf
 
-PERF = Perf()
+PERF = Perf(__name__)#.enable()
 
 
 # Kill switch for debugging
@@ -95,96 +76,23 @@ OUTTAG_DELIMITER = ida_lines.SCOLOR_SYMBOL
 OUTTAG_LABEL = ida_lines.SCOLOR_ALTOP
 OUTTAG_BUILTIN = ida_lines.SCOLOR_REG  # `this`
 
+# fmt: off
 KEYWORDS = {
-    "if",
-    "else",
-    "while",
-    "for",
-    "do",
-    "switch",
-    "case",
-    "default",
-    "break",
-    "continue",
-    "return",
-    "goto",
-    "sizeof",
-    "__asm",
-    "try",
-    "catch",
-    "throw",
+    "if", "else", "while", "for", "do", "switch", "case", "default", "break", "continue", "return",
+    "goto", "sizeof", "__asm", "try", "catch", "throw",
 }
 CONSTANTS = {"nullptr", "true", "false", "NULL"}
 TYPE_KEYWORDS = {
-    "const",
-    "volatile",
-    "struct",
-    "union",
-    "enum",
-    "class",
-    "static",
-    "__cdecl",
-    "__stdcall",
-    "__fastcall",
-    "__thiscall",
-    "__usercall",
-    "__userpurge",
-    "__pascal",
-    "__vectorcall",
-    "__golang",
-    "__swiftcall",
-    "__spoils",
-    "__noreturn",
-    "__hidden",
-    "__return_ptr",
-    "__struct_ptr",
-    "__shifted",
-    "__unaligned",
-    "__ptr32",
-    "__ptr64",
-    "__restrict",
-    "__far",
-    "__near",
-    "__high",
-    "operator",
+    "const", "volatile", "struct", "union", "enum", "class", "static", "__cdecl", "__stdcall",
+    "__fastcall", "__thiscall", "__usercall", "__userpurge", "__pascal", "__vectorcall", "__golang",
+    "__swiftcall", "__spoils", "__noreturn", "__hidden", "__return_ptr", "__struct_ptr", "__shifted",
+    "__unaligned", "__ptr32", "__ptr64", "__restrict", "__far", "__near", "__high", "operator",
 }
 OPERATORS = {
-    "=",
-    "==",
-    "!=",
-    "<",
-    ">",
-    "<=",
-    ">=",
-    "+",
-    "-",
-    "*",
-    "/",
-    "%",
-    "&",
-    "|",
-    "^",
-    "~",
-    "!",
-    "&&",
-    "||",
-    "<<",
-    ">>",
-    "+=",
-    "-=",
-    "*=",
-    "/=",
-    "%=",
-    "&=",
-    "|=",
-    "^=",
-    "<<=",
-    ">>=",
-    "++",
-    "--",
-    "->",
-    "?",
+    "=", "==", "!=", "<", ">", "<=", ">=", "+", "-", "*", "/", "%", "&", "|", "^", "~", "!", "&&", "||",
+    "<<", ">>", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", "++", "--", "->", "?",
 }
+# fmt: on
 
 NUMBER_RE = re.compile(
     r"-?(?:0x[0-9A-Fa-f]+|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)(?:u|U|l|L|i64|ui64|LL|uLL|ULL|f|F)*$"

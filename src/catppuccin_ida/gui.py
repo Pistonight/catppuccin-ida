@@ -7,7 +7,7 @@ from catppuccin_common.perf import Perf
 from catppuccin_ida.chrome import Chrome, theme_dir
 from catppuccin_ida.hexrays import Retagger
 
-PERF = Perf()
+PERF = Perf(__name__).enable()
 
 
 class _UiHooks(ida_kernwin.UI_Hooks):
@@ -40,17 +40,18 @@ class Catppuccin(ida_idaapi.plugin_t):
     ui_hooks: _UiHooks | None = None
 
     def init(self):
-        with PERF.measure("init: total", report=True):
-            directory = theme_dir()
-            if directory is None:
-                return ida_idaapi.PLUGIN_SKIP
+        directory = theme_dir()
+        if directory is None:
+            return ida_idaapi.PLUGIN_SKIP
+        with PERF.measure("init: chrome", report=True):
             self.chrome = Chrome(directory)
-            with PERF.measure("init: pseudocode hooks", report=True):
-                self.retagger = Retagger()
-                self.retagger.start()
+        with PERF.measure("init: pseudocode hooks", report=True):
+            self.retagger = Retagger()
+            self.retagger.start()
+        with PERF.measure("init: ui hooks", report=True):
             self.ui_hooks = _UiHooks(self.retagger)
             self.ui_hooks.hook()
-            return ida_idaapi.PLUGIN_KEEP
+        return ida_idaapi.PLUGIN_KEEP
 
     @override
     def run(self, arg: Any):  # pyright: ignore[reportAny]

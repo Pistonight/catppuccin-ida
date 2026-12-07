@@ -30,6 +30,6 @@ def PLUGIN_ENTRY():
                 pass
 
         return CatppuccinStub()
-    from catppuccin_ida_gui import Catppuccin
+    from catppuccin_ida.gui import Catppuccin
 
     return Catppuccin()

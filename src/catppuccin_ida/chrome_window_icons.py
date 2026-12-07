@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 from catppuccin_common.perf import Perf
 from catppuccin_ida.window_icons_gen import WINDOW_ICONS
 
-PERF = Perf()
+PERF = Perf(__name__)
 
 DOCK_WINDOW_CLASS = "IDADockWidget"
 DOCK_TITLE_CLASS = "DockWidgetTitle"  # header of a dock window alone in its area

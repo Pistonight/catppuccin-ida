@@ -30,6 +30,11 @@ tasks:
       - uv run scripts/build-plugin.py
       - uv run scripts/package.py
 
+  install:
+    desc: Install the locally built package to IDA [-- IDA_INSTALL_DIR]
+    cmds:
+      - uv run scripts/install.py {{.CLI_ARGS}}
+
   check:
     desc: Check for issues
     cmds:

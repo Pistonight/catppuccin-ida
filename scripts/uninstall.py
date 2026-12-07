@@ -12,15 +12,12 @@ import shutil
 import sys
 from pathlib import Path
 
-# pyright: reportImplicitRelativeImport=false
 from common.errors import ScriptError, run
-from common.paths import default_ida_user_dir
+from _paths_ida import ida_user_dir
 
 UNINSTALL_ITEMS = [
     # theme dir
     Path("themes", "catppuccin"),
-    # old plugin path
-    Path("plugins", "catppuccin.py"),
     # new plugin path
     Path("plugins", "catppuccin"),
 ]
@@ -28,14 +25,10 @@ UNINSTALL_ITEMS = [
 
 def main():
     if len(sys.argv) > 2:
-        raise ScriptError("usage: ./x uninstall [IDA_USER_DIR]")
+        raise ScriptError("usage: task uninstall [-- IDA_USER_DIR]")
     target = (
-        Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else default_ida_user_dir()
+        Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else ida_user_dir()
     )
-    if not target.is_dir():
-        raise ScriptError(
-            "%s does not exist (is IDA installed? or pass the directory)" % target
-        )
     removed = 0
     for item in UNINSTALL_ITEMS:
         path = target / item

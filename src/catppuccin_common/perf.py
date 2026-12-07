@@ -3,8 +3,8 @@ Timing of the plugin's own work, printed to IDA's output window.
 
 Each module makes its own `Perf`, off until enabled:
 
-    PERF = Perf()            # off
-    PERF = Perf().enable()   # on
+    PERF = Perf(__name__)            # off
+    PERF = Perf(__name__).enable()   # on
 
 An enabled one prints:
 
@@ -17,7 +17,6 @@ The summary timer is shared by every Perf, started on the first measurement
 of an enabled one; `Perf.stop_all()` stops it (plugin unload).
 """
 
-import sys
 import time
 from contextlib import contextmanager
 from typing import ClassVar, Self
@@ -33,10 +32,8 @@ class Perf:
     _active: ClassVar[list[Perf]] = []  # enabled instances, reported by the timer
     _timer: ClassVar[QTimer | None] = None
 
-    def __init__(self, name: str | None = None):
-        """`name` labels the output; defaults to the calling module's name."""
-        if name is None:
-            name = str(sys._getframe(1).f_globals.get("__name__", "?"))  # pyright: ignore[reportPrivateUsage]
+    def __init__(self, name: str):
+        """`name` labels the output: the module's `__name__`."""
         self.name: str = name
         self.enabled: bool = False
         self.stats: dict[str, list[float]] = {}  # name -> [calls, total ms, max ms]

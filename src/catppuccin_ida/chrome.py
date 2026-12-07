@@ -35,7 +35,7 @@ from catppuccin_ida.chrome_icon_resources import IconResources
 from catppuccin_ida.chrome_icon_swap import IconSwap
 from catppuccin_ida.chrome_window_icons import WindowIcons
 
-PERF = Perf()
+PERF = Perf(__name__)
 
 DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 DWMWA_BORDER_COLOR = 34
@@ -131,7 +131,7 @@ class Chrome(QObject):
                 )
             )
             == 0
-        )  # pyright: ignore[reportAny]
+        )
 
     def _style_title_bar(self, w):
         if self.dwm is None:

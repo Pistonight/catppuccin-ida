@@ -62,7 +62,7 @@ src/
                          there is no GUI or CATPPUCCIN_DISABLE=1, else imports catppuccin_ida_gui
   catppuccin_ida_gui.py  the plugin itself (Catppuccin); copied with common/ and ida/
   common/
-    perf.py              timings printed to IDA's output (`PERF = Perf().enable()` per module)
+    perf.py              timings printed to IDA's output (`PERF = Perf(__name__).enable()` per module)
     color_gen.py         GENERATED (gitignored) colours for the plugin, from `python-colors`
   ida/                   IDA plugin modules (`src/ida/chrome.py` is `ida.chrome`)
     hexrays.py           re-tags Hex-Rays pseudocode (see "Pseudocode")

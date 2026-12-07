@@ -3,7 +3,7 @@
     "plugin": {
         "name": "catppuccin-ida",
         "version": "0.0.0",
-        "entryPoint": "catppuccin_ida.py",
+        "entryPoint": "catppuccin_ida_main.py",
         "urls": {
             "repository": "https://github.com/Pistonight/catppuccin-ida"
         },

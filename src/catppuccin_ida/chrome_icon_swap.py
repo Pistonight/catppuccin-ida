@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from catppuccin_common.perf import Perf
 
-PERF = Perf()
+PERF = Perf(__name__)
 
 FINGERPRINT_SIZE = QSize(16, 16)
 TABLE_SLICE_MS = 8  # longest a slice of a lookup table build may block the UI

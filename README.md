@@ -53,10 +53,10 @@ task build
 Install - This copies the files to `%APPDATA%\Hex-Rays\IDA Pro`, to the `plugins`
 and `themes` directories. Pass in a directory if you want it installed somewhere else.
 ```shell
-./x install
+task install
 ```
 
 ## Customization
 
 To customize the colors and icons, look at `config.yaml` and `config-icons-ida.yaml`.
-After editing, run `./x build install` to iterate on the design.
+After editing, run `task build install` to iterate on the design.
