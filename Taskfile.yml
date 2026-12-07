@@ -1,0 +1,43 @@
+version: '3'
+
+tasks:
+  install:
+    desc: Install dependencies
+    cmds:
+      - silent: true
+        cmd: |
+          echo '==> installing node_modules (for icons)'
+          if ! command -v pnpm > /dev/null 2>&1; then
+            npm install
+          else
+            pnpm install
+          fi
+          echo '==> uv sync'
+          uv sync
+
+  setup-ida:
+    desc: Setup IDA Path for local development
+    cmds:
+      - uv run scripts/setup_ida.py
+
+
+  clean:
+    desc: Clean caches and outputs
+    cmds:
+      - silent: true
+        cmd: |
+          echo '==> cleaning node_modules'
+          if ! command -v pnpm > /dev/null 2>&1; then
+            rm -rf node_modules
+          else
+            pnpm clean
+          fi
+          echo '==> cleaning __pycache__'
+          find -type d -name __pycache__ src | xargs rm -rf
+          find -type d -name __pycache__ scripts | xargs rm -rf
+          echo '==> cleaning outputs'
+          rm -rf dist .cache
+          echo '==> cleaning venv'
+          rm -rf .venv
+
+

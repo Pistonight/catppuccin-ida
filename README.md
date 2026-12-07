@@ -33,25 +33,17 @@ If you want to customize, you have to clone the repo, change the config,
 and build the plugin yourself.
 
 ## Development
+
 Requires:
 - [UV](https://docs.astral.sh/uv/)
-  - To work without UV, Create a python virtual environment at `.venv`,
-    then install the necessary dependencies as specified in `pyproject.toml`.
-- [PNPM](https://pnpm.io/) for getting `@vscode/codicons` for icons.
-
-The `x.ps1` (`x` for unix) is the development workflow runner.
-Run scripts like `./x <script> <args> ... <script> ...`.
+- NPM or [PNPM](https://pnpm.io/) for getting `@vscode/codicons` for icons.
+- [Task](https://taskfile.dev) for running project scripts.
 
 Setup:
 ```shell
-./x setup
-./x setup-ida   # Link IDA Installation so python imports in IDE resolves
+task install setup-ida
 ```
-
-The scripts find IDA by themselves: the install directory IDA records in
-`%APPDATA%\Hex-Rays\IDA Pro\ida-config.json`, or else the newest
-`C:\Program Files\IDA Professional ...`. If neither is there, they ask for it
-once and remember the answer in `.cache/IDA_LOCATION.txt`.
+The script detects IDA installations automatically, if not detected it will prompt you.
 
 Build:
 ```shell

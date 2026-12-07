@@ -18,8 +18,10 @@ import os
 import shutil
 import subprocess
 
+# pyright: reportImplicitRelativeImport=false
 from common.errors import ScriptError, run
-from common.paths import DUMP_ICONS_WORK_DIR, ICON_DUMP_DIR, ICON_META_FILE, IDA_DUMP_SCRIPT, ida_dir, ida_exe, rel
+from common.paths import DUMP_ICONS_WORK_DIR, ICON_DUMP_DIR, ICON_META_FILE, IDA_DUMP_SCRIPT, rel
+from _paths_ida import ida_exe
 
 STUB_NAME = "stub.bin"
 TIMEOUT_S = 300
@@ -42,7 +44,7 @@ def _clean_work_dir(keep=()):
 
 
 def main():
-    exe = ida_exe(ida_dir())
+    exe = ida_exe()
     _clean_work_dir()
     stub = DUMP_ICONS_WORK_DIR / STUB_NAME
     stub.write_bytes(STUB)

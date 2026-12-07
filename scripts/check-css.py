@@ -13,6 +13,7 @@ For the CSS files listed in src/styles.txt:
 
 import re
 
+# pyright: reportImplicitRelativeImport=false
 from common.config import colors, definitions, load_config, roles
 from common.errors import ScriptError, run
 from common.paths import CONFIG_FILE, STYLES_LIST, rel
