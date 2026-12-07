@@ -14,9 +14,9 @@ from PySide6.QtCore import QEvent, QObject
 from PySide6.QtGui import QIcon, QPainter
 from PySide6.QtWidgets import QAbstractButton, QApplication, QLabel, QMenu, QStyle, QTabBar
 
-from ..common.perf import perf
+from catppuccin_common.perf import perf
 
-from .window_icons_gen import WINDOW_ICONS
+from catppuccin_ida.window_icons_gen import WINDOW_ICONS
 
 DOCK_WINDOW_CLASS = "IDADockWidget"
 DOCK_TITLE_CLASS = "DockWidgetTitle"         # header of a dock window alone in its area

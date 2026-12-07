@@ -47,7 +47,7 @@ The script detects IDA installations automatically, if not detected it will prom
 
 Build:
 ```shell
-./x build
+task build
 ```
 
 Install - This copies the files to `%APPDATA%\Hex-Rays\IDA Pro`, to the `plugins`

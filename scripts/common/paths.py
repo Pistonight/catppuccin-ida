@@ -1,10 +1,8 @@
 """
-Every path the scripts use: the repository, the build output, the cache,
-and IDA's install and user directories.
+Every path the scripts use: the repository, the build output, the cache
 """
 
 from pathlib import Path
-from typing import Any
 
 from .errors import ScriptError
 
@@ -24,12 +22,12 @@ STYLES_LIST = SRC / "styles.txt"
 # Badge overlays, from extract-modifiers (modifier_file())
 MODIFIERS_DIR = SRC / "icons"
 # Generated plugin modules
-COLOR_GEN = SRC / "common" / "color_gen.py"
+COLOR_GEN = SRC / "catppuccin_common" / "color_gen.py"
 # The icons IDA's actions show (from dump-icons), and the part the plugin needs
-ICON_META_FILE = SRC / "ida" / "icon_meta.yaml"
-ICON_META_GEN = SRC / "ida" / "icon_meta_gen.py"
+ICON_META_FILE = SRC / "catppuccin_ida" / "icon_meta.yaml"
+ICON_META_GEN = SRC / "catppuccin_ida" / "icon_meta_gen.py"
 # Dock window icons by title, from config-icons-ida.yaml `windows`
-WINDOW_ICONS_GEN = SRC / "ida" / "window_icons_gen.py"
+WINDOW_ICONS_GEN = SRC / "catppuccin_ida" / "window_icons_gen.py"
 # @vscode/codicons, installed with pnpm (codicon_file())
 CODICONS_DIR = ROOT / "node_modules" / "@vscode" / "codicons" / "src" / "icons"
 # Run inside IDA (headless) by dump-icons

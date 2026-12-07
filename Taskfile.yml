@@ -20,10 +20,32 @@ tasks:
     cmds:
       - uv run scripts/setup_ida.py
 
+  build:
+    desc: Build the dist packages
+    cmds:
+      - rm -rf dist
+      - uv run scripts/check-css.py
+      - uv run scripts/build-css.py
+      - uv run scripts/build-icons.py
+      - uv run scripts/build-plugin.py
+      - uv run scripts/package.py
+
 
   clean:
     desc: Clean caches and outputs
     cmds:
+      - silent: true
+        cmd: |
+          echo '==> cleaning __pycache__'
+          find -type d -name __pycache__ src | xargs rm -rf
+          find -type d -name __pycache__ scripts | xargs rm -rf
+          echo '==> cleaning outputs'
+          rm -rf dist .cache
+
+  nuke:
+    desc: Clean all local development files
+    cmds:
+      - task: clean
       - silent: true
         cmd: |
           echo '==> cleaning node_modules'
@@ -32,12 +54,5 @@ tasks:
           else
             pnpm clean
           fi
-          echo '==> cleaning __pycache__'
-          find -type d -name __pycache__ src | xargs rm -rf
-          find -type d -name __pycache__ scripts | xargs rm -rf
-          echo '==> cleaning outputs'
-          rm -rf dist .cache
           echo '==> cleaning venv'
           rm -rf .venv
-
-

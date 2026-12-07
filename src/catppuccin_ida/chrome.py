@@ -23,14 +23,14 @@ from PySide6.QtCore import QObject, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QAbstractButton, QApplication
 
-from ..common.color_gen import TITLEBAR__BORDER, TITLEBAR__CAPTION, TITLEBAR__TEXT
-from ..common.perf import perf
+from catppuccin_common.color_gen import TITLEBAR__BORDER, TITLEBAR__CAPTION, TITLEBAR__TEXT
+from catppuccin_common.perf import perf
 
-from .chrome_action_icons import ActionIcons
-from .chrome_faded_disabled_icons import install_faded_disabled_icons
-from .chrome_icon_resources import IconResources
-from .chrome_icon_swap import IconSwap
-from .chrome_window_icons import WindowIcons
+from catppuccin_ida.chrome_action_icons import ActionIcons
+from catppuccin_ida.chrome_faded_disabled_icons import install_faded_disabled_icons
+from catppuccin_ida.chrome_icon_resources import IconResources
+from catppuccin_ida.chrome_icon_swap import IconSwap
+from catppuccin_ida.chrome_window_icons import WindowIcons
 
 DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 DWMWA_BORDER_COLOR = 34

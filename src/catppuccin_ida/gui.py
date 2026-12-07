@@ -3,9 +3,9 @@ from typing import override, Any
 import ida_idaapi
 import ida_kernwin
 
-from .ida.chrome import Chrome, theme_dir
-from .ida.hexrays import Retagger
-from .common.perf import perf
+from catppuccin_ida.chrome import Chrome, theme_dir
+from catppuccin_ida.hexrays import Retagger
+from catppuccin_common.perf import perf
 
 class _UiHooks(ida_kernwin.UI_Hooks):
     def __init__(self, retagger: Retagger):

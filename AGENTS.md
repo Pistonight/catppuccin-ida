@@ -30,7 +30,7 @@ step, any other goes to the script before it.
 | `./x check-css` | validates `src/css/` against `config.yaml` (rules below) |
 | `./x build-css` | `dist/catppuccin-ida/themes/catppuccin/theme.css` and `src/common/color_gen.py` |
 | `./x build-icons` | `dist/catppuccin-ida/themes/catppuccin/icons/` (arrows, indicators), `themes/catppuccin/<path>` for each entry of `config-icons-ida.yaml` `icons` (warns about `icon_meta.yaml` icons with no entry), `src/ida/icon_meta_gen.py` and `.cache/ida_codicon.html` preview |
-| `./x build-plugin` | `dist/catppuccin-ida/plugins/catppuccin/`: `catppuccin_ida_gui.py` (`src/catppuccin_ida_gui.py` bundled with the `src/` modules it imports), `catppuccin_ida.py` (copied) and `ida-plugin.json` (the root one, with `version` from `VERSION`). Needs `build-css` and `build-icons` first, for the `*_gen.py` |
+| `./x build-plugin` | `dist/catppuccin-ida/plugins/catppuccin/`: copies `catppuccin_ida.py`, `catppuccin_ida_gui.py`, `src/common/` and `src/ida/`, and writes `ida-plugin.json` (the root one, with `version` from `VERSION`). Needs `build-css` and `build-icons` first, for the `*_gen.py` |
 | `./x package` | zips the contents of `dist/catppuccin-ida/` into `dist/catppuccin-ida-v<VERSION>.zip` (unpacks into an IDA user dir) |
 | `./x install [dir]` / `./x uninstall [dir]` | copy/remove `themes/catppuccin/` and `plugins/catppuccin/` from `dist/catppuccin-ida/` into IDA's user dir (default `%APPDATA%\Hex-Rays\IDA Pro`); both also remove the old single-file `plugins/catppuccin.py` |
 | `./x dump-icons` | runs IDA headless (plugin off, `CATPPUCCIN_DISABLE=1`) to write the icons IDA's actions show to `src/ida/icon_meta.yaml` (and resource copies to `.cache/ida-icon-dump/`) |
@@ -60,7 +60,7 @@ config-icons-ida.yaml    `icons`: icon path (from src/ida/icon_meta.yaml, or ext
 src/
   catppuccin_ida.py      IDA plugin entry (PLUGIN_ENTRY), copied as is: a stub that skips when
                          there is no GUI or CATPPUCCIN_DISABLE=1, else imports catppuccin_ida_gui
-  catppuccin_ida_gui.py  the plugin itself (Catppuccin); bundled with the modules below
+  catppuccin_ida_gui.py  the plugin itself (Catppuccin); copied with common/ and ida/
   common/
     perf.py              timings printed to IDA's output (PERF_ENABLED)
     color_gen.py         GENERATED (gitignored) colours for the plugin, from `python-colors`
@@ -221,28 +221,26 @@ The generated definitions block goes first in `theme.css` (with
 
 ## Plugin
 
-The plugin is two files in `plugins/catppuccin/`, next to `ida-plugin.json`
-(whose `entryPoint` is `catppuccin_ida.py`):
+`./x build-plugin` copies the sources into `plugins/catppuccin/` as they
+are, next to `ida-plugin.json` (whose `entryPoint` is `catppuccin_ida.py`):
+the entry points `catppuccin_ida.py` and `catppuccin_ida_gui.py`, and the
+`common/` and `ida/` folders (no `*.yaml`, no `__pycache__`).
 
-- `catppuccin_ida.py` is copied as is. Its `PLUGIN_ENTRY()` returns a stub
-  that skips when IDA has no GUI (text mode, idalib: PySide6 refuses to
-  import there) or `CATPPUCCIN_DISABLE=1` is set. Otherwise it imports
-  `Catppuccin` from `catppuccin_ida_gui`. That import is inside the function,
-  so the bundler does not follow it; keep this file free of `src/` imports.
-- `catppuccin_ida_gui.py` is `src/catppuccin_ida_gui.py` with every `src/`
-  module it imports inlined (`./x build-plugin`, via
-  `scripts/tools/python_bundler.py`).
+- `catppuccin_ida.py`: its `PLUGIN_ENTRY()` returns a stub that skips when
+  IDA has no GUI (text mode, idalib: PySide6 refuses to import there) or
+  `CATPPUCCIN_DISABLE=1` is set. Otherwise it imports `Catppuccin` from
+  `catppuccin_ida_gui` inside the function; keep its top level free of
+  `src/` imports, so nothing GUI loads in text mode.
+- `catppuccin_ida_gui.py`: the plugin itself.
 
-Bundler rules, so the single file behaves like the modules did:
-- Module names start at `src/` (`src/ida/chrome.py` is `ida.chrome`).
-- Import `src/` modules as `from module import name`, relative (`from
-  ..common.perf import perf`, as `src/` does) or absolute (`from ida.chrome
-  import Chrome`). Never `import module` or `from ida import chrome`.
-- Only top-level imports are followed. An import of a `src/` module inside a
-  function, class, `if` or `try` is left as is and fails in IDA.
-- Top-level names must be unique across all bundled modules.
+Import rules, as IDA puts the plugin folder on `sys.path` and loads the
+entry points as top-level modules (not a package):
+- Import `src/` modules absolutely, from `src/`: `from ida.chrome import
+  Chrome`, `from common.perf import perf`. Never relative (`from .chrome`,
+  `from ..common.perf`): there is no parent package. Pyright resolves them
+  through the `src` execution environment in `pyrightconfig.json`.
 - `*_gen` modules are generated and must exist (run `build-css` and
-  `build-icons`).
+  `build-icons`); `build-plugin` fails without them.
 
 The plugin is `PLUGIN_FIX` (loads at IDA startup) and does nothing unless
 the catppuccin theme is active (detected from the theme's icon paths in the
