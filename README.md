@@ -17,7 +17,7 @@ Scripts have been converted to non slop;
 
 ## Requirements
 
-IDA 9.4 with IDAPython
+IDA >= 9.4 with IDAPython (latest tested: 9.5)
 
 ## Installation
 
@@ -36,7 +36,7 @@ To install the out-of-box plugin package with prebuilt icons and predefined colo
   is selected)
 
 If you want to customize, you have to clone the repo, change the config,
-and build the plugin yourself.
+and build the plugin yourself (see below).
 
 ## Development
 
@@ -56,8 +56,7 @@ Build:
 task build
 ```
 
-Install - This copies the files to `%APPDATA%\Hex-Rays\IDA Pro`, to the `plugins`
-and `themes` directories. Pass in a directory if you want it installed somewhere else.
+Install
 ```shell
 task install
 ```
