@@ -42,8 +42,7 @@ def install_faded_disabled_icons():
         inner = [c for c in current.children() if isinstance(c, QStyle)]
         if len(inner) != 1:
             print(
-                "catppuccin: disabled icons left unchanged; QStyleSheetStyle wraps %d styles"
-                % len(inner)
+                f"catppuccin: disabled icons left unchanged; QStyleSheetStyle wraps {len(inner)} styles"
             )
             return None
         base = inner[0]

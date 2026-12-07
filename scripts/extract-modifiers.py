@@ -73,7 +73,7 @@ def split_subpaths(d):
                 x, y = sx, sy
                 continue
         if cmd is None:
-            raise ScriptError("path data does not start with a command: %r" % d[:40])
+            raise ScriptError(f"path data does not start with a command: {d[:40]!r}")
         upper, relative = cmd.upper(), cmd.islower()
         values = [float(t) for t, _ in tokens[i : i + ARG_COUNT[upper]]]
         i += ARG_COUNT[upper]
@@ -125,10 +125,10 @@ def extract(donor):
         kept = [text for bbox, text in split_subpaths(m.group(2)) if in_badge(bbox)]
         if kept:
             paths.append(
-                '<path%s d="%s"/>' % ((" " + attrs) if attrs else "", "".join(kept))
+                f'<path{" " + attrs if attrs else ""} d="{"".join(kept)}"/>'
             )
     if not paths:
-        raise ScriptError("codicon %r has no badge in the bottom-right corner" % donor)
+        raise ScriptError(f"codicon {donor!r} has no badge in the bottom-right corner")
     return paths
 
 
@@ -137,11 +137,11 @@ def main():
     for name, donor in MODIFIERS.items():
         svg = (
             '<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" '
-            'fill="currentColor">%s</svg>\n' % "".join(extract(donor))
+            f'fill="currentColor">{"".join(extract(donor))}</svg>\n'
         )
         path = modifier_file(name)
         path.write_text(svg, encoding="utf-8", newline="\n")
-        print("wrote %s (from %s)" % (rel(path), donor))
+        print(f"wrote {rel(path)} (from {donor})")
 
 
 if __name__ == "__main__":

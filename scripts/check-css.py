@@ -45,42 +45,40 @@ def main():
             if "${" in m.group(0):
                 line = text.count("\n", 0, m.start()) + 1
                 errors.append(
-                    "%s:%d: comment contains a dollar-brace sequence"
-                    % (rel(path), line)
+                    f"{rel(path)}:{line}: comment contains a dollar-brace sequence"
                 )
         code = COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
         for lineno, line in enumerate(code.split("\n"), 1):
             for m in REF_RE.finditer(line):
-                name, where = m.group(1), "%s:%d" % (rel(path), lineno)
+                name, where = m.group(1), f"{rel(path)}:{lineno}"
                 if name in role_names:
                     uses.setdefault(name, []).append(where)
                 elif name in local_defs:
                     pass
                 elif name.startswith(ROLE_PREFIX):
                     errors.append(
-                        "%s: %s is not a role in %s" % (where, name, rel(CONFIG_FILE))
+                        f"{where}: {name} is not a role in {rel(CONFIG_FILE)}"
                     )
                 else:
                     errors.append(
-                        "%s: %s is not a role (CSS may only use %s* roles)"
-                        % (where, name, ROLE_PREFIX)
+                        f"{where}: {name} is not a role (CSS may only use {ROLE_PREFIX}* roles)"
                     )
 
     for name, places in sorted(uses.items()):
         if len(places) > 1:
             errors.append(
-                "%s is used %d times (%s); each role is for one place"
-                % (name, len(places), ", ".join(places))
+                f"{name} is used {len(places)} times ({", ".join(places)}); "
+                "each role is for one place"
             )
     unused = sorted(role_names - set(uses))
     for name in unused:
-        errors.append("%s is defined in %s but not used" % (name, rel(CONFIG_FILE)))
+        errors.append(f"{name} is defined in {rel(CONFIG_FILE)} but not used")
 
     for e in errors:
         print(e)
     if errors:
-        raise ScriptError("%d problem(s)" % len(errors))
-    print("ok: %d roles, each used once" % len(role_names))
+        raise ScriptError(f"{len(errors)} problem(s)")
+    print(f"ok: {len(role_names)} roles, each used once")
 
 
 if __name__ == "__main__":

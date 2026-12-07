@@ -27,7 +27,7 @@ def ida_exe(the_ida_dir: Path | None = None):
     the_ida_dir = the_ida_dir if the_ida_dir is not None else ida_dir()
     exe = the_ida_dir / ("ida.exe" if sys.platform == "win32" else "ida")
     if not exe.is_file():
-        raise ScriptError("%s not found" % exe)
+        raise ScriptError(f"{exe} not found")
     return exe
 
 
@@ -35,13 +35,13 @@ def ida_python_dir(the_ida_dir: Path | None = None):
     """The install's IDAPython dir; raises ScriptError if it is not usable."""
     the_ida_dir = the_ida_dir if the_ida_dir is not None else ida_dir()
     if not (the_ida_dir / "ida.dll").is_file():
-        raise ScriptError("%s is not a usable IDA install (missing ida.dll)" % ida_dir)
+        raise ScriptError(f"{ida_dir} is not a usable IDA install (missing ida.dll)")
     # 9.0 keeps the modules in python/3/, later versions in python/
     for python_dir in (the_ida_dir / "python", the_ida_dir / "python" / "3"):
         if (python_dir / "ida_idaapi.py").is_file():
             return python_dir
     raise ScriptError(
-        "%s is not a usable IDA install (no IDAPython modules in python/)" % ida_dir
+        f"{ida_dir} is not a usable IDA install (no IDAPython modules in python/)"
     )
 
 
@@ -74,7 +74,7 @@ def _configured_ida_install():
     try:
         data = json.loads(config.read_text(encoding="utf-8"))  # pyright: ignore[reportAny]
     except (OSError, ValueError) as e:
-        raise ScriptError("%s: cannot read it: %s" % (config, e))
+        raise ScriptError(f"{config}: cannot read it: {e}")
     paths = data.get("Paths") if isinstance(data, dict) else None  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
     location = paths.get("ida-install-dir") if isinstance(paths, dict) else None  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
     if not location:
@@ -83,7 +83,7 @@ def _configured_ida_install():
     try:
         ida_python_dir(location)
     except ScriptError as e:
-        raise ScriptError("%s (from Paths.ida-install-dir in %s)" % (e, config))
+        raise ScriptError(f"{e} (from Paths.ida-install-dir in {config})")
     return location
 
 
@@ -145,5 +145,5 @@ def _ask_ida_install():
             print(e)
             continue
         IDA_LOCATION_FILE.parent.mkdir(parents=True, exist_ok=True)
-        IDA_LOCATION_FILE.write_text("%s\n" % location, encoding="utf-8")
+        IDA_LOCATION_FILE.write_text(f"{location}\n", encoding="utf-8")
         return location

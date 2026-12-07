@@ -40,7 +40,7 @@ def main():
             shutil.copytree(src, dst)
         else:
             shutil.copy2(src, dst)
-        print("installed %s" % dst)
+        print(f"installed {dst}")
 
 
 if __name__ == "__main__":

@@ -72,16 +72,16 @@ def file_url(path: str | Path):
 
 def modifier_file(name: str):
     """src/icons/modifier-<name>.svg"""
-    return MODIFIERS_DIR / ("modifier-%s.svg" % name)
+    return MODIFIERS_DIR / (f"modifier-{name}.svg")
 
 
 def codicon_file(name: str):
     """The SVG of the codicon `name`; raises ScriptError if there is none."""
     path = CODICONS_DIR / (name + ".svg")
     if not CODICONS_DIR.is_dir():
-        raise ScriptError("%s not found; run `pnpm install`" % rel(CODICONS_DIR))
+        raise ScriptError(f"{rel(CODICONS_DIR)} not found; run `pnpm install`")
     if not path.is_file():
-        raise ScriptError("no codicon named %r (%s)" % (name, rel(path)))
+        raise ScriptError(f"no codicon named {name!r} ({rel(path)})")
     return path
 
 
@@ -89,7 +89,7 @@ def list_file_entries(path, what, hint=""):
     """(line number, entry) for the non-blank, non-# lines of a list file;
     raises ScriptError if it is missing or lists no `what`."""
     if not path.is_file():
-        raise ScriptError("missing %s%s" % (rel(path), hint))
+        raise ScriptError(f"missing {rel(path)}{hint}")
     entries = []
     with path.open(encoding="utf-8") as f:
         for lineno, line in enumerate(f, 1):
@@ -97,5 +97,5 @@ def list_file_entries(path, what, hint=""):
             if entry and not entry.startswith("#"):
                 entries.append((lineno, entry))
     if not entries:
-        raise ScriptError("%s lists no %s%s" % (rel(path), what, hint))
+        raise ScriptError(f"{rel(path)} lists no {what}{hint}")
     return entries

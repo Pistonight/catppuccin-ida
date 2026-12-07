@@ -39,9 +39,9 @@ def main():
         else:
             continue
         removed += 1
-        print("removed %s" % path)
+        print(f"removed {path}")
     if not removed:
-        print("nothing installed in %s" % target)
+        print(f"nothing installed in {target}")
 
 
 if __name__ == "__main__":

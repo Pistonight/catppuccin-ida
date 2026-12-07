@@ -56,7 +56,7 @@ def write_page(svgs, title, out):
         data = base64.b64encode(path.read_bytes()).decode("ascii")
         mime = mimetypes.guess_type(path.name)[0] or "image/svg+xml"
         tiles.append(
-            TILE.format(uri="data:%s;base64,%s" % (mime, data), name=html.escape(label))
+            TILE.format(uri=f"data:{mime};base64,{data}", name=html.escape(label))
         )
     page = PAGE.format(
         title=html.escape(title),

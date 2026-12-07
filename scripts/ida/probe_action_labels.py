@@ -51,20 +51,15 @@ try:
     table = icon_table()
     wanted = {label.lower() for label in LABELS}
 
-    log("== actions whose label matches %s" % LABELS)
+    log(f"== actions whose label matches {LABELS}")
     for action in sorted(ida_kernwin.get_registered_actions()):
         label = menu_text(ida_kernwin.get_action_label(action) or "")
         if label.lower() in wanted:
             ok, icon_id = ida_kernwin.get_action_icon(action)
             log(
-                "  %s: label=%r icon=#%s %s tooltip=%r"
-                % (
-                    action,
-                    label,
-                    icon_id if ok else "-",
-                    table.get(icon_id, "(not in the icon table)") if ok else "",
-                    ida_kernwin.get_action_tooltip(action) or "",
-                )
+                f"  {action}: label={label!r} icon=#{icon_id if ok else "-"} "
+                f"{table.get(icon_id, "(not in the icon table)") if ok else ""} "
+                f"tooltip={ida_kernwin.get_action_tooltip(action) or ""!r}"
             )
 
     log("")
@@ -81,14 +76,7 @@ try:
             text = menu_text(entry.text())
             if text.lower() in wanted:
                 log(
-                    "  %s > %s: submenu=%s objectName=%r data=%r"
-                    % (
-                        where,
-                        text,
-                        entry.menu() is not None,
-                        entry.objectName(),
-                        entry.data(),
-                    )
+                    f"  {where} > {text}: submenu={entry.menu() is not None} objectName={entry.objectName()!r} data={entry.data()!r}"
                 )
             walk(entry.menu(), where + " > " + text)
         menu.aboutToHide.emit()
@@ -102,4 +90,4 @@ except Exception:
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-print("action labels probe: wrote %s (%d lines)" % (OUT, len(lines)))
+print(f"action labels probe: wrote {OUT} ({len(lines)} lines)")

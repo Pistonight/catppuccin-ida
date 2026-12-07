@@ -16,8 +16,8 @@ from common.errors import run
 def main():
     python_dir = ida_python_dir()
     pth = Path(sysconfig.get_path("purelib"), "ida.pth")
-    pth.write_text("%s\n" % python_dir, encoding="utf-8")
-    print("wrote %s -> %s" % (pth, python_dir))
+    pth.write_text(f"{python_dir}\n", encoding="utf-8")
+    print(f"wrote {pth} -> {python_dir}")
 
 
 if __name__ == "__main__":

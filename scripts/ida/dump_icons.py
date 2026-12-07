@@ -94,11 +94,11 @@ def yaml_str(text):
         and not text.endswith(":")
     ):
         return text
-    return '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{text.replace("\\", "\\\\").replace('"', '\\"')}"'
 
 
 def yaml_list(items):
-    return "[%s]" % ", ".join(yaml_str(i) for i in items)
+    return f"[{", ".join(yaml_str(i) for i in items)}]"
 
 
 def dump():
@@ -121,10 +121,10 @@ def dump():
     lines = [HEADER % ida_kernwin.get_kernel_version()]
     for path in sorted(entries):
         by_action, actions = entries[path]
-        lines.append("- path: %s" % yaml_str(path))
+        lines.append(f"- path: {yaml_str(path)}")
         if by_action:
             lines.append("  map_by_action: true")
-        lines.append("  actions: %s" % yaml_list(sorted(actions)))
+        lines.append(f"  actions: {yaml_list(sorted(actions))}")
     META_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     # Paths drop the `:/<prefix>/`; two resources differing only in prefix
@@ -134,7 +134,7 @@ def dump():
         if not path.startswith(QT_OWN_PREFIX) and table_key(path):
             by_key[table_key(path)].append(path)
     clashes = [
-        "%s is the path of %s" % (key, ", ".join(c))
+        f"{key} is the path of {", ".join(c)}"
         for key, c in sorted(by_key.items())
         if len(c) > 1
     ]
@@ -159,8 +159,8 @@ def dump():
         "".join(
             line + "\n"
             for line in [
-                "%d icons in the table, %d unnamed (map_by_action)"
-                % (len(table), sum(1 for by_action, _ in entries.values() if by_action))
+                f"{len(table)} icons in the table, "
+                f"{sum(1 for by_action, _ in entries.values() if by_action)} unnamed (map_by_action)"
             ]
             + clashes
         ),

@@ -108,8 +108,8 @@ class IconSwap(QObject):
         del self.building[scale]
         self.tables[scale] = table
         PERF.note(
-            "row icons: table @%g of %d icons built in %.0f ms (wall clock, in slices)"
-            % (scale, len(self.pairs), (time.perf_counter() - start) * 1000)
+            f"row icons: table @{scale:g} of {len(self.pairs)} icons built in "
+            f"{(time.perf_counter() - start) * 1000:.0f} ms (wall clock, in slices)"
         )
         for w in QApplication.allWidgets():  # rows drawn meanwhile showed IDA's icons
             if isinstance(w, QAbstractItemView) and isinstance(

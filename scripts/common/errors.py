@@ -16,4 +16,4 @@ def run(main: Callable[[], None]):
     try:
         main()
     except ScriptError as e:
-        sys.exit("%s failed: %s" % (script, e))
+        sys.exit(f"{script} failed: {e}")

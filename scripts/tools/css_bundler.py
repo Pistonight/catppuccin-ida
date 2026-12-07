@@ -20,7 +20,7 @@ class CssBundle(NamedTuple):
 
 def css_banner(title):
     """A banner comment heading a section of a bundled style sheet."""
-    return "/* %s *\n * %s\n * %s */" % (BANNER_RULE, title, BANNER_RULE)
+    return f"/* {BANNER_RULE} *\n * {title}\n * {BANNER_RULE} */"
 
 
 def css_file_list(list_path):
@@ -30,11 +30,11 @@ def css_file_list(list_path):
     files = []
     for lineno, entry in list_file_entries(list_path, "CSS files"):
         path = (folder / entry).resolve()
-        where = "%s:%d" % (rel(list_path), lineno)
+        where = f"{rel(list_path)}:{lineno}"
         if path in files:
-            raise ScriptError("%s: %s is listed twice" % (where, entry))
+            raise ScriptError(f"{where}: {entry} is listed twice")
         if not path.is_file():
-            raise ScriptError("%s: %s does not exist" % (where, rel(path)))
+            raise ScriptError(f"{where}: {rel(path)} does not exist")
         files.append(path)
     return files
 
@@ -46,5 +46,5 @@ def bundle_css_files(list_path):
     parts = []
     for path in files:
         css = path.read_text(encoding="utf-8").strip("\n")
-        parts.append("%s\n\n%s" % (css_banner(rel(path)), css))
+        parts.append(f"{css_banner(rel(path))}\n\n{css}")
     return CssBundle("\n\n".join(parts), files)

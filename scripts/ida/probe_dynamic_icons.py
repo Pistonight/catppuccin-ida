@@ -109,8 +109,8 @@ try:
         for size in SIZES:
             by_print.setdefault(fingerprint_icon(icon, size, scale), path)
     log(
-        "theme dir: %s; scale %g; %d resource images, %d in the icon table"
-        % (THEME_DIR, scale, len(images), len(table))
+        f"theme dir: {THEME_DIR}; scale {scale:g}; {len(images)} resource images, "
+        f"{len(table)} in the icon table"
     )
 
     def identify(icon):
@@ -137,8 +137,7 @@ try:
         ).append(action)
         if ok and icon_id in table:
             log(
-                "  %s: #%d %s (%s)"
-                % (action, icon_id, table[icon_id], theme_status(table[icon_id]))
+                f"  {action}: #{icon_id} {table[icon_id]} ({theme_status(table[icon_id])})"
             )
 
     # 2. menu entries and submenus drawing one of IDA's resources
@@ -158,15 +157,8 @@ try:
             if path is not None:
                 kind = "submenu" if entry.menu() is not None else "entry"
                 log(
-                    "  %s > %s [%s]: %s (%s); actions with this label: %s"
-                    % (
-                        where,
-                        label,
-                        kind,
-                        path,
-                        theme_status(path),
-                        ", ".join(labels.get(label, [])) or "-",
-                    )
+                    f"  {where} > {label} [{kind}]: {path} ({theme_status(path)}); "
+                    f"actions with this label: {", ".join(labels.get(label, [])) or "-"}"
                 )
             walk(entry.menu(), where + " > " + label)
         menu.aboutToHide.emit()
@@ -191,24 +183,19 @@ try:
         if path is not None:
             parent = w.parentWidget()
             log(
-                "  %s (parent %s) tooltip=%r text=%r: %s (%s)"
-                % (
-                    class_name(w),
-                    class_name(parent) if parent else "-",
-                    w.toolTip(),
-                    w.text() if isinstance(w, (QAbstractButton, QLabel)) else "",
-                    path,
-                    theme_status(path),
-                )
+                f"  {class_name(w)} (parent {class_name(parent) if parent else "-"}) "
+                f"tooltip={w.toolTip()!r} "
+                f"text={w.text() if isinstance(w, (QAbstractButton, QLabel)) else ""!r}: "
+                f"{path} ({theme_status(path)})"
             )
 
     log("")
     log(
-        "== 4. get_action_icon() over all %d actions: %.1f ms" % (len(actions), elapsed)
+        f"== 4. get_action_icon() over all {len(actions)} actions: {elapsed:.1f} ms"
     )
 except Exception:
     log(traceback.format_exc())
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-print("dynamic icons probe: wrote %s (%d lines)" % (OUT, len(lines)))
+print(f"dynamic icons probe: wrote {OUT} ({len(lines)} lines)")

@@ -35,21 +35,20 @@ def load_version() -> str:
 
 
 def _fail(msg):
-    raise ScriptError("%s: %s" % (rel(CONFIG_FILE), msg))
+    raise ScriptError(f"{rel(CONFIG_FILE)}: {msg}")
 
 
 def _check_name(name, where):
     if not isinstance(name, str) or not NAME_RE.fullmatch(name):
         _fail(
-            "%s: invalid name %r (lowercase words joined by single dashes)"
-            % (where, name)
+            f"{where}: invalid name {name!r} (lowercase words joined by single dashes)"
         )
 
 
 def load_config():
     """The parsed config file."""
     if not CONFIG_FILE.is_file():
-        raise ScriptError("missing %s" % rel(CONFIG_FILE))
+        raise ScriptError(f"missing {rel(CONFIG_FILE)}")
     with CONFIG_FILE.open(encoding="utf-8") as f:
         data = yaml.safe_load(f)
     if not isinstance(data, dict):
@@ -63,7 +62,7 @@ def load_config():
         ICON_COLORS,
     ):
         if not isinstance(data.get(section), dict):
-            _fail("missing section `%s`" % section)
+            _fail(f"missing section `{section}`")
     return data
 
 
@@ -72,7 +71,7 @@ def _rgb(hex_color):
 
 
 def _format_alpha(alpha):
-    text = "%.2f" % alpha
+    text = f"{alpha:.2f}"
     return text if float(text) == alpha else repr(alpha)
 
 
@@ -82,7 +81,7 @@ def colors(config):
     for name, value in config["palette"].items():
         _check_name(name, "palette")
         if not isinstance(value, str) or not HEX_RE.fullmatch(value):
-            _fail("palette.%s: expected a '#rrggbb' hex colour, got %r" % (name, value))
+            _fail(f"palette.{name}: expected a '#rrggbb' hex colour, got {value!r}")
         out[name] = value.lower()
 
     def palette_rgb(ref, where):
@@ -91,36 +90,34 @@ def colors(config):
             or not ref.startswith("c-")
             or ref[2:] not in config["palette"]
         ):
-            _fail("%s: %r is not a palette colour (c-<name>)" % (where, ref))
+            _fail(f"{where}: {ref!r} is not a palette colour (c-<name>)")
         return _rgb(out[ref[2:]])
 
     for name, tint in config["tints"].items():
         _check_name(name, "tints")
-        where = "tints.%s" % name
+        where = f"tints.{name}"
         if name in out:
-            _fail("%s: name already used by the palette" % where)
+            _fail(f"{where}: name already used by the palette")
         if not isinstance(tint, dict) or "color" not in tint:
             _fail(
-                "%s: expected { color: c-<name>, amount: x } or { color: ..., alpha: x }"
-                % where
+                f"{where}: expected {{ color: c-<name>, amount: x }} or {{ color: ..., alpha: x }}"
             )
         color = palette_rgb(tint["color"], where + ".color")
         if ("amount" in tint) == ("alpha" in tint):
             _fail(
-                "%s: give exactly one of `amount` (blend) or `alpha` (translucent)"
-                % where
+                f"{where}: give exactly one of `amount` (blend) or `alpha` (translucent)"
             )
         if "alpha" in tint:
             if "onto" in tint:
-                _fail("%s: `onto` only applies to `amount` tints" % where)
-            out[name] = "rgba(%d, %d, %d, %s)" % (
-                color + (_format_alpha(tint["alpha"]),)
-            )
+                _fail(f"{where}: `onto` only applies to `amount` tints")
+            r, g, b = color
+            out[name] = f"rgba({r}, {g}, {b}, {_format_alpha(tint["alpha"])})"
         else:
             base = palette_rgb(tint.get("onto", DEFAULT_TINT_BASE), where + ".onto")
             amount = tint["amount"]
             mixed = tuple(round(b + amount * (c - b)) for c, b in zip(color, base))
-            out[name] = "#%02x%02x%02x" % mixed
+            r, g, b = mixed
+            out[name] = f"#{r:02x}{g:02x}{b:02x}"
     return out
 
 
@@ -131,8 +128,7 @@ def _check_ref(ref, allowed, known, where):
         if kind in allowed and name in known[kind]:
             return
     _fail(
-        "%s: %r must refer to %s"
-        % (where, ref, " or ".join("%s-<name>" % k for k in allowed))
+        f"{where}: {ref!r} must refer to {" or ".join(f"{k}-<name>" for k in allowed)}"
     )
 
 
@@ -141,7 +137,7 @@ def definitions(config, color_values):
     out = {}
     for name, ref in config["definitions"].items():
         _check_name(name, "definitions")
-        _check_ref(ref, ("c",), {"c": color_values}, "definitions.%s" % name)
+        _check_ref(ref, ("c",), {"c": color_values}, f"definitions.{name}")
         out[name] = ref
     return out
 
@@ -165,7 +161,7 @@ def roles(config, color_values, definition_values, section=CSS_ROLES):
 
     for key, value in config[section].items():
         if not isinstance(value, dict):
-            _fail("%s.%s: expected a namespace" % (section, key))
+            _fail(f"{section}.{key}: expected a namespace")
         walk({key: value}, [])
     return out
 

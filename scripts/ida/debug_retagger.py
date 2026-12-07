@@ -55,10 +55,10 @@ def show_tags(line: str) -> str:
                 i += 2 + ida_lines.COLOR_ADDR_SIZE
             elif tag == SCOLOR_SEMSPAN and i + 2 < n:
                 # semantic span: one kind byte follows the tag (1 name, 2 type)
-                out.append("{SEMSPAN%d:" % ord(line[i + 2]))
+                out.append(f"{{SEMSPAN{ord(line[i + 2])}:")
                 i += 3
             else:
-                out.append("{" + TAG_NAMES.get(tag, "?%02x" % ord(tag)) + ":")
+                out.append("{" + TAG_NAMES.get(tag, f"?{ord(tag):02x}") + ":")
                 i += 2
         elif c == ida_lines.SCOLOR_OFF and i + 1 < n:
             out.append("}")
@@ -73,7 +73,7 @@ def show_tags(line: str) -> str:
             out.append(c)
             i += 1
         else:
-            out.append("\\x%02x" % ord(c))
+            out.append(f"\\x{ord(c):02x}")
             i += 1
     return "".join(out)
 
@@ -126,15 +126,16 @@ def main():
     shown = [sl.line for sl in cfunc.get_pseudocode()]
 
     out: list[str] = [
-        "function %s at %#x" % (name, cfunc.entry_ea),
-        "lvars: %s" % ", ".join(sorted(lvars)),
-        "tags: %s" % ", ".join("%s=%02x" % (v, ord(k)) for k, v in sorted(TAG_NAMES.items())),
+        f"function {name} at {cfunc.entry_ea:#x}",
+        f"lvars: {", ".join(sorted(lvars))}",
+        f"tags: {", ".join(f"{v}={ord(k):02x}" for k, v in sorted(TAG_NAMES.items()))}",
         "",
     ]
     if len(orig) != len(shown):
-        out += ["note: %d original lines, %d shown" % (len(orig), len(shown)), ""]
+        out += [f"note: {len(orig)} original lines, {len(shown)} shown", ""]
     for i in range(max(len(orig), len(shown))):
-        out.append("%4d  text:  %s" % (i + 1, ida_lines.tag_remove(shown[i] if i < len(shown) else orig[i])))
+        text = ida_lines.tag_remove(shown[i] if i < len(shown) else orig[i])
+        out.append(f"{i + 1:4d}  text:  {text}")
         if i < len(orig):
             out.append("      orig:  " + show_tags(orig[i]))
             out.append("      raw:   " + repr(orig[i]))
@@ -148,7 +149,7 @@ def main():
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(out), encoding="utf-8")
-    print("debug_retagger: %s (%d lines) -> %s" % (name, len(shown), OUT))
+    print(f"debug_retagger: {name} ({len(shown)} lines) -> {OUT}")
 
 
 try:

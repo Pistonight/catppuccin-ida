@@ -72,8 +72,7 @@ def _absolute(importer, node, where):
     up = node.level - 1
     if up > len(package):
         raise ScriptError(
-            "%s:%d: relative import goes above the entry point's folder"
-            % (where, node.lineno)
+            f"{where}:{node.lineno}: relative import goes above the entry point's folder"
         )
     parts = package[: len(package) - up] + ([node.module] if node.module else [])
     return ".".join(parts)
@@ -102,8 +101,8 @@ class _Module:
                 for alias in node.names:
                     if is_local(alias.name):
                         raise ScriptError(
-                            "%s:%d: use `from %s import ...`, not `import %s`"
-                            % (where, node.lineno, alias.name, alias.name)
+                            f"{where}:{node.lineno}: use `from {alias.name} import ...`, "
+                            f"not `import {alias.name}`"
                         )
                 self.imports.append(self._text(node))
                 self._drop(node)
@@ -112,24 +111,23 @@ class _Module:
                 local = is_local(module)
                 if is_package(module):
                     raise ScriptError(
-                        "%s:%d: import names from a module, not modules from `%s`"
-                        % (where, node.lineno, module or ".")
+                        f"{where}:{node.lineno}: import names from a module, "
+                        f"not modules from `{module or "."}`"
                     )
                 if module and not local:
                     hint = missing_hint(module)
                     if hint:
-                        raise ScriptError("%s:%d: %s" % (where, node.lineno, hint))
+                        raise ScriptError(f"{where}:{node.lineno}: {hint}")
                     if node.level:
                         raise ScriptError(
-                            "%s:%d: relative import of `%s`, which is not a local module"
-                            % (where, node.lineno, module)
+                            f"{where}:{node.lineno}: relative import of `{module}`, "
+                            "which is not a local module"
                         )
                 if local:
                     names = [a.name for a in node.names]
                     if "*" in names or any(a.asname for a in node.names):
                         raise ScriptError(
-                            "%s:%d: no `*` or `as` when importing local modules"
-                            % (where, node.lineno)
+                            f"{where}:{node.lineno}: no `*` or `as` when importing local modules"
                         )
                     self.deps.append(module)
                     self.local_imports.append((module, names, node.lineno))
@@ -181,7 +179,7 @@ def bundle_python_modules(
         if name in modules:
             return
         if name in visiting:
-            raise ScriptError("import cycle through %s" % rel(module_path(name)))
+            raise ScriptError(f"import cycle through {rel(module_path(name))}")
         visiting.add(name)
         mod = _Module(
             name,
@@ -204,13 +202,8 @@ def bundle_python_modules(
             missing = [n for n in names if n not in modules[dep].defined]
             if missing:
                 raise ScriptError(
-                    "%s:%d: %s not defined at top level of %s"
-                    % (
-                        rel(mod.path),
-                        lineno,
-                        ", ".join(missing),
-                        rel(modules[dep].path),
-                    )
+                    f"{rel(mod.path)}:{lineno}: {", ".join(missing)} not defined at top level "
+                    f"of {rel(modules[dep].path)}"
                 )
 
     # top-level names share one namespace once flattened
@@ -219,8 +212,7 @@ def bundle_python_modules(
         for n in modules[name].defined:
             if n in owner:
                 raise ScriptError(
-                    "`%s` is defined in both %s and %s"
-                    % (n, rel(modules[owner[n]].path), rel(modules[name].path))
+                    f"`{n}` is defined in both {rel(modules[owner[n]].path)} and {rel(modules[name].path)}"
                 )
             owner[n] = name
 
@@ -241,7 +233,7 @@ def bundle_python_modules(
         body.append(
             "# "
             + "-" * 68
-            + "\n# %s\n# " % rel(modules[name].path)
+            + f"\n# {rel(modules[name].path)}\n# "
             + "-" * 68
             + "\n\n"
             + modules[name].body()

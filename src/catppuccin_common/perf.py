@@ -70,28 +70,23 @@ class Perf:
             stat[1] += ms
             stat[2] = max(stat[2], ms)
             if report:
-                self.note("%s %.1f ms" % (name, ms))
+                self.note(f"{name} {ms:.1f} ms")
             elif ms >= SLOW_MS:
-                print("%s [%s] slow %s %.1f ms" % (PREFIX, self.name, name, ms))
+                print(f"{PREFIX} [{self.name}] slow {name} {ms:.1f} ms")
 
     def note(self, text: str):
         if self.enabled:
-            print("%s [%s] %s" % (PREFIX, self.name, text))
+            print(f"{PREFIX} [{self.name}] {text}")
 
     def report(self):
         if not self.stats:
             return
         items = sorted(self.stats.items(), key=lambda item: -item[1][1])
         print(
-            "%s [%s] last %ds: %s"
-            % (
-                PREFIX,
-                self.name,
-                REPORT_MS // 1000,
-                "; ".join(
-                    "%s %dx %.1f ms (max %.1f)" % (name, calls, total, longest)
-                    for name, (calls, total, longest) in items
-                ),
+            f"{PREFIX} [{self.name}] last {REPORT_MS // 1000}s: "
+            + "; ".join(
+                f"{name} {calls:.0f}x {total:.1f} ms (max {longest:.1f})"
+                for name, (calls, total, longest) in items
             )
         )
         self.stats.clear()

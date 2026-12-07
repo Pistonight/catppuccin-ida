@@ -23,7 +23,7 @@ def _parse(path):
     m = SVG_RE.search(text)
     vb = VIEWBOX_RE.search(m.group(1)) if m else None
     if not m or not vb:
-        raise ScriptError("%s: expected an <svg> element with a viewBox" % rel(path))
+        raise ScriptError(f"{rel(path)}: expected an <svg> element with a viewBox")
     return [float(v) for v in vb.group(1).replace(",", " ").split()], m.group(2).strip()
 
 
@@ -31,7 +31,7 @@ def svg_body(path):
     """The markup inside the <svg> element of a 16x16 icon."""
     view_box, body = _parse(path)
     if view_box != [0, 0, SIZE, SIZE]:
-        raise ScriptError("%s: expected a 16x16 viewBox" % rel(path))
+        raise ScriptError(f"{rel(path)}: expected a 16x16 viewBox")
     return body
 
 
@@ -43,11 +43,4 @@ def icon_body(path):
         return body
     scale = SIZE / max(w, h)
     dx, dy = (SIZE - w * scale) / 2, (SIZE - h * scale) / 2
-    return '<g transform="translate(%g %g) scale(%g) translate(%g %g)">%s</g>' % (
-        dx,
-        dy,
-        scale,
-        -x,
-        -y,
-        body,
-    )
+    return f'<g transform="translate({dx:g} {dy:g}) scale({scale:g}) translate({-x:g} {-y:g})">{body}</g>'

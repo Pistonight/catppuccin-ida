@@ -88,7 +88,7 @@ class ActionIcons:
             elif action in self.unnamed:
                 name, file = self.unnamed[action]
             else:
-                name, file = "#%d (unnamed, not in the icon meta)" % original, None
+                name, file = f"#{original} (unnamed, not in the icon meta)", None
             custom = self._custom_icon(file) if file is not None else None
             if custom is not None and ida_kernwin.update_action_icon(action, custom):
                 self.replaced[action] = original
@@ -96,13 +96,10 @@ class ActionIcons:
                 missing.setdefault(name, []).append(action)
         if REPORT_MISSING_ICONS and missing:
             print(
-                "catppuccin: no theme icon for %d icons, IDA's kept: %s"
-                % (
-                    len(missing),
-                    "; ".join(
-                        "%s (%s)" % (name, ", ".join(sorted(actions)))
-                        for name, actions in sorted(missing.items())
-                    ),
+                f"catppuccin: no theme icon for {len(missing)} icons, IDA's kept: "
+                + "; ".join(
+                    f"{name} ({", ".join(sorted(actions))})"
+                    for name, actions in sorted(missing.items())
                 )
             )
             self.reported.update(

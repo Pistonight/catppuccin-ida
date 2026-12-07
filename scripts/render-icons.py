@@ -21,12 +21,12 @@ def main():
         raise ScriptError("usage: ./x render-icons <folder>")
     folder = Path(sys.argv[1]).resolve()
     if not folder.is_dir():
-        raise ScriptError("%s is not a folder" % folder)
+        raise ScriptError(f"{folder} is not a folder")
     svgs = find_svgs(folder)
     if not svgs:
-        raise ScriptError("no SVGs under %s" % folder)
+        raise ScriptError(f"no SVGs under {folder}")
     write_page(svgs, folder.name or str(folder), RENDER_ICONS_PAGE)
-    print("rendered %d SVGs to %s" % (len(svgs), file_url(RENDER_ICONS_PAGE)))
+    print(f"rendered {len(svgs)} SVGs to {file_url(RENDER_ICONS_PAGE)}")
 
 
 if __name__ == "__main__":

@@ -119,10 +119,8 @@ TILE = """<div class="tile">
 
 def _data_uri(path):
     mime = mimetypes.guess_type(path.name)[0] or "image/svg+xml"
-    return "data:%s;base64,%s" % (
-        mime,
-        base64.b64encode(path.read_bytes()).decode("ascii"),
-    )
+    data = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{data}"
 
 
 def _images(path):
@@ -130,17 +128,11 @@ def _images(path):
     if not path.is_file():
         return None
     uri = _data_uri(path)
-    return '<img class="s16" src="%s" alt=""><img class="s64" src="%s" alt="">' % (
-        uri,
-        uri,
-    )
+    return f'<img class="s16" src="{uri}" alt=""><img class="s64" src="{uri}" alt="">'
 
 
 def _placeholder(css_class):
-    return '<div class="s16 %s"></div><div class="s64 %s"></div>' % (
-        css_class,
-        css_class,
-    )
+    return f'<div class="s16 {css_class}"></div><div class="s64 {css_class}"></div>'
 
 
 def main():
@@ -154,19 +146,18 @@ def main():
         if themed is None:
             missing_count += 1
             themed = _placeholder("missing")
-            themed_title = "%s\nmissing from the build: IDA's icon stays" % theme_path
+            themed_title = f"{theme_path}\nmissing from the build: IDA's icon stays"
         else:
             themed_count += 1
             themed_title = theme_path
         if icon.map_by_action:
             original = _placeholder("none")
             original_title = (
-                "%s\nmapped by action: IDA loads the original without a name"
-                % theme_path
+                f"{theme_path}\nmapped by action: IDA loads the original without a name"
             )
         else:
             original = _images(ORIGINALS_DIR / icon.path) or _placeholder("missing")
-            original_title = "%s\noriginal: :/<prefix>/%s" % (theme_path, icon.path)
+            original_title = f"{theme_path}\noriginal: :/<prefix>/{icon.path}"
         folder, _, name = icon.path.rpartition("/")
         folders[folder].append(
             TILE.format(
@@ -191,7 +182,7 @@ def main():
             TILE.format(
                 original=_placeholder("none"),
                 original_title=html.escape(
-                    "themes/catppuccin/%s\nextra: IDA has no original" % path
+                    f"themes/catppuccin/{path}\nextra: IDA has no original"
                 ),
                 themed=_images(file),
                 themed_title=html.escape("themes/catppuccin/" + path),
@@ -226,10 +217,10 @@ def main():
     IDA_ICON_TEST_PAGE.parent.mkdir(parents=True, exist_ok=True)
     IDA_ICON_TEST_PAGE.write_text(page, encoding="utf-8", newline="\n")
     print(
-        "%d icons: %d themed, %d missing from %s"
-        % (len(icons), themed_count, missing_count, rel(DIST_THEME))
+        f"{len(icons)} icons: {themed_count} themed, {missing_count} missing from "
+        f"{rel(DIST_THEME)}"
     )
-    print("wrote %s" % file_url(IDA_ICON_TEST_PAGE))
+    print(f"wrote {file_url(IDA_ICON_TEST_PAGE)}")
 
 
 if __name__ == "__main__":

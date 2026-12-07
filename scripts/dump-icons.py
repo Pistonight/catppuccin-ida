@@ -56,17 +56,17 @@ def main():
     stub = DUMP_ICONS_WORK_DIR / STUB_NAME
     stub.write_bytes(STUB)
     try:
-        print("running %s ..." % exe)
+        print(f"running {exe} ...")
         try:
             subprocess.run(
-                [exe, "-A", "-S%s" % IDA_DUMP_SCRIPT, stub],
+                [exe, "-A", f"-S{IDA_DUMP_SCRIPT}", stub],
                 cwd=DUMP_ICONS_WORK_DIR,
                 env=dict(os.environ, CATPPUCCIN_DISABLE="1"),
                 timeout=TIMEOUT_S,
                 check=False,
             )
         except subprocess.TimeoutExpired:
-            raise ScriptError("IDA did not finish within %d s" % TIMEOUT_S)
+            raise ScriptError(f"IDA did not finish within {TIMEOUT_S} s")
     finally:
         _clean_work_dir(keep=(STUB_NAME,))
 
@@ -78,8 +78,7 @@ def main():
         raise ScriptError("IDA exited without dumping the icons")
     print(summary.read_text(encoding="utf-8").rstrip())
     print(
-        "wrote %s; copies of the icons in %s"
-        % (rel(ICON_META_FILE), rel(ICON_DUMP_DIR))
+        f"wrote {rel(ICON_META_FILE)}; copies of the icons in {rel(ICON_DUMP_DIR)}"
     )
 
 

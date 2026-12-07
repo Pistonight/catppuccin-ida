@@ -123,22 +123,11 @@ ICON_SVG = (
 # width.
 BADGE_SCALE = 0.8
 BADGE_CORNER = 16
-BADGE_TRANSFORM = "translate(%g %g) scale(%g) translate(%g %g)" % (
-    BADGE_CORNER,
-    BADGE_CORNER,
-    BADGE_SCALE,
-    -BADGE_CORNER,
-    -BADGE_CORNER,
-)
+BADGE_TRANSFORM = f"translate({BADGE_CORNER:g} {BADGE_CORNER:g}) scale({BADGE_SCALE:g}) translate({-BADGE_CORNER:g} {-BADGE_CORNER:g})"
 BADGE_GAP_MASK = (
     '<defs><mask id="badge-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">'
     '<rect width="16" height="16" fill="#fff"/>'
-    '<circle cx="%g" cy="%g" r="%g" fill="#000"/></mask></defs>'
-    % (
-        BADGE_CORNER - (BADGE_CORNER - BADGE_CX) * BADGE_SCALE,
-        BADGE_CORNER - (BADGE_CORNER - BADGE_CY) * BADGE_SCALE,
-        BADGE_R * BADGE_SCALE + (BADGE_GAP_R - BADGE_R),
-    )
+    f'<circle cx="{BADGE_CORNER - (BADGE_CORNER - BADGE_CX) * BADGE_SCALE:g}" cy="{BADGE_CORNER - (BADGE_CORNER - BADGE_CY) * BADGE_SCALE:g}" r="{BADGE_R * BADGE_SCALE + (BADGE_GAP_R - BADGE_R):g}" fill="#000"/></mask></defs>'
 )
 
 
@@ -148,14 +137,12 @@ def _resolved(ref, color_values, definition_values, where, config_file):
     known = color_values if kind == "c" else definition_values if kind == "d" else {}
     if name not in known:
         raise ScriptError(
-            "%s: %s: %r must refer to c-<name> or d-<name> in %s"
-            % (rel(config_file), where, ref, rel(CONFIG_FILE))
+            f"{rel(config_file)}: {where}: {ref!r} must refer to c-<name> or d-<name> in {rel(CONFIG_FILE)}"
         )
     value = resolve(ref, color_values, definition_values)
     if not HEX_RE.fullmatch(value):
         raise ScriptError(
-            "%s: %s resolves to %s; icons need an opaque #rrggbb colour"
-            % (rel(config_file), where, value)
+            f"{rel(config_file)}: {where} resolves to {value}; icons need an opaque #rrggbb colour"
         )
     return value
 
@@ -178,19 +165,18 @@ def build_arrow_icons(icon_roles):
     }
     if ARROW_NORMAL_STATE not in states:
         raise ScriptError(
-            "%s: missing %s.arrows.%s"
-            % (rel(CONFIG_FILE), ICON_COLORS, ARROW_NORMAL_STATE)
+            f"{rel(CONFIG_FILE)}: missing {ICON_COLORS}.arrows.{ARROW_NORMAL_STATE}"
         )
     ICONS_DIR.mkdir(parents=True, exist_ok=True)
     written = 0
     for state, color in states.items():
         suffix = "" if state == ARROW_NORMAL_STATE else "-" + state
         for direction, points in ARROWS.items():
-            path = ICONS_DIR / ("arrow-%s%s.svg" % (direction, suffix))
+            path = ICONS_DIR / (f"arrow-{direction}{suffix}.svg")
             path.write_text(ARROW_SVG % (points, color), encoding="utf-8", newline="\n")
             written += 1
     print(
-        "built %d arrow icons (%s) in %s" % (written, ", ".join(states), rel(ICONS_DIR))
+        f"built {written} arrow icons ({", ".join(states)}) in {rel(ICONS_DIR)}"
     )
 
 
@@ -200,26 +186,26 @@ def build_indicator_icons(icon_roles):
         key = "indicators--" + role
         if key not in icon_roles:
             raise ScriptError(
-                "%s: missing %s.indicators.%s" % (rel(CONFIG_FILE), ICON_COLORS, role)
+                f"{rel(CONFIG_FILE)}: missing {ICON_COLORS}.indicators.{role}"
             )
         (ICONS_DIR / (name + ".svg")).write_text(
             INDICATOR_SVG % (shape % icon_roles[key]), encoding="utf-8", newline="\n"
         )
-    print("built %d indicator icons in %s" % (len(INDICATORS), rel(ICONS_DIR)))
+    print(f"built {len(INDICATORS)} indicator icons in {rel(ICONS_DIR)}")
 
 
 def _colored(body, color):
     """An icon's markup in one colour. Icons fill with currentColor, set on
     their (dropped) <svg> element and sometimes on the shapes themselves."""
-    return '<g fill="%s">%s</g>' % (color, body.replace("currentColor", color))
+    return f'<g fill="{color}">{body.replace("currentColor", color)}</g>'
 
 
 def _compose(name, entry, modifiers, color_values, definition_values):
     """An icon config entry as SVG markup, and a label for the preview."""
-    where = "%s: %s" % (rel(ICON_CONFIG_FILE), name)
+    where = f"{rel(ICON_CONFIG_FILE)}: {name}"
     base = entry.get("base") if isinstance(entry, dict) else None
     if not (isinstance(base, list) and len(base) == 2):
-        raise ScriptError("%s: expected `base: [<codicon>, <colour>]`" % where)
+        raise ScriptError(f"{where}: expected `base: [<codicon>, <colour>]`")
     codicon, ref = base
     color = _resolved(
         ref, color_values, definition_values, name + ".base", ICON_CONFIG_FILE
@@ -229,18 +215,12 @@ def _compose(name, entry, modifiers, color_values, definition_values):
     if modifier is None:
         layers = body
     elif modifier in modifiers:
-        layers = '%s<g mask="url(#badge-gap)">%s</g><g transform="%s">%s</g>' % (
-            BADGE_GAP_MASK,
-            body,
-            BADGE_TRANSFORM,
-            modifiers[modifier],
-        )
+        layers = f'{BADGE_GAP_MASK}<g mask="url(#badge-gap)">{body}</g><g transform="{BADGE_TRANSFORM}">{modifiers[modifier]}</g>'
     else:
         raise ScriptError(
-            "%s: unknown modifier %r (defined: %s)"
-            % (where, modifier, ", ".join(modifiers))
+            f"{where}: unknown modifier {modifier!r} (defined: {", ".join(modifiers)})"
         )
-    label = "%s (%s%s)" % (name, codicon, " + " + modifier if modifier else "")
+    label = f"{name} ({codicon}{" + " + modifier if modifier else ""})"
     return ICON_SVG % layers, label
 
 
@@ -256,8 +236,7 @@ def build_ida_icons(color_values, definition_values):
         or not isinstance(icon_config.get(ICONS_SECTION), dict)
     ):
         raise ScriptError(
-            "%s: expected `modifiers` and `%s` sections"
-            % (rel(ICON_CONFIG_FILE), ICONS_SECTION)
+            f"{rel(ICON_CONFIG_FILE)}: expected `modifiers` and `{ICONS_SECTION}` sections"
         )
 
     modifiers = {}
@@ -265,8 +244,7 @@ def build_ida_icons(color_values, definition_values):
         path = modifier_file(name)
         if not path.is_file():
             raise ScriptError(
-                "%s: modifiers.%s: %s does not exist (see scripts/extract-modifiers.py)"
-                % (rel(ICON_CONFIG_FILE), name, rel(path))
+                f"{rel(ICON_CONFIG_FILE)}: modifiers.{name}: {rel(path)} does not exist (see scripts/extract-modifiers.py)"
             )
         color = _resolved(
             ref, color_values, definition_values, "modifiers." + name, ICON_CONFIG_FILE
@@ -280,14 +258,8 @@ def build_ida_icons(color_values, definition_values):
     )
     if unknown:
         raise ScriptError(
-            "%s: %s: not in %s (nor under %s): %s"
-            % (
-                rel(ICON_CONFIG_FILE),
-                ICONS_SECTION,
-                rel(ICON_META_FILE),
-                EXTRA_PREFIX,
-                ", ".join(unknown),
-            )
+            f"{rel(ICON_CONFIG_FILE)}: {ICONS_SECTION}: not in {rel(ICON_META_FILE)} "
+            f"(nor under {EXTRA_PREFIX}): {", ".join(unknown)}"
         )
 
     preview = []
@@ -297,7 +269,7 @@ def build_ida_icons(color_values, definition_values):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(svg, encoding="utf-8", newline="\n")
         preview.append((label, target))
-    print("built %d IDA icons in %s" % (len(preview), rel(DIST_THEME)))
+    print(f"built {len(preview)} IDA icons in {rel(DIST_THEME)}")
 
     unmapped = [path for path in meta if path not in icons]
     if unmapped:
@@ -305,19 +277,12 @@ def build_ida_icons(color_values, definition_values):
             ", ..." if len(unmapped) > UNMAPPED_SHOWN else ""
         )
         print(
-            "warning: %d of %d icons in %s have no entry in %s %s (IDA's stay): %s"
-            % (
-                len(unmapped),
-                len(meta),
-                rel(ICON_META_FILE),
-                rel(ICON_CONFIG_FILE),
-                ICONS_SECTION,
-                shown,
-            )
+            f"warning: {len(unmapped)} of {len(meta)} icons in {rel(ICON_META_FILE)} have no "
+            f"entry in {rel(ICON_CONFIG_FILE)} {ICONS_SECTION} (IDA's stay): {shown}"
         )
 
     write_page(preview, "IDA icons from codicons", CODICON_PREVIEW)
-    print("rendered them to %s" % file_url(CODICON_PREVIEW))
+    print(f"rendered them to {file_url(CODICON_PREVIEW)}")
     return icon_config
 
 
@@ -328,39 +293,37 @@ def build_window_icons(icon_config):
     windows = icon_config.get(WINDOWS_SECTION) or {}
     if not isinstance(windows, dict):
         raise ScriptError(
-            "%s: `%s` must map window titles to icon paths"
-            % (rel(ICON_CONFIG_FILE), WINDOWS_SECTION)
+            f"{rel(ICON_CONFIG_FILE)}: `{WINDOWS_SECTION}` must map window titles to icon paths"
         )
     icons = icon_config[ICONS_SECTION]
     rules = []
     for title, path in windows.items():
-        where = "%s: %s.%r" % (rel(ICON_CONFIG_FILE), WINDOWS_SECTION, title)
+        where = f"{rel(ICON_CONFIG_FILE)}: {WINDOWS_SECTION}.{title!r}"
         title, path = str(title), str(path)
         if path not in icons:
             raise ScriptError(
-                "%s: %r is not an icon path in `%s`" % (where, path, ICONS_SECTION)
+                f"{where}: {path!r} is not an icon path in `{ICONS_SECTION}`"
             )
         is_prefix = title.endswith(WILDCARD)
         title = title[: -len(WILDCARD)] if is_prefix else title
         if not title or WILDCARD in title:
             raise ScriptError(
-                "%s: %s is only allowed at the end of a title" % (where, WILDCARD)
+                f"{where}: {WILDCARD} is only allowed at the end of a title"
             )
         rules.append((title, is_prefix, path))
     lines = [
         '"""Dock window icons by window title.',
         "",
-        "Generated by scripts/build-icons.py from %s -- do not edit."
-        % rel(ICON_CONFIG_FILE),
+        f"Generated by scripts/build-icons.py from {rel(ICON_CONFIG_FILE)} -- do not edit.",
         '"""',
         "",
         "# (window title, or its start if is_prefix; icon path in the theme folder)",
         "WINDOW_ICONS = [",
     ]
-    lines += ["    (%r, %r, %r)," % rule for rule in rules]
+    lines += [f"    ({title!r}, {is_prefix!r}, {path!r})," for title, is_prefix, path in rules]
     lines.append("]")
     WINDOW_ICONS_GEN.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print("wrote %s (%d window rules)" % (rel(WINDOW_ICONS_GEN), len(rules)))
+    print(f"wrote {rel(WINDOW_ICONS_GEN)} ({len(rules)} window rules)")
 
 
 def main():
@@ -393,8 +356,7 @@ def build_icon_meta(icon_config):
     overrides = icon_config.get(ACTIONS_SECTION) or {}
     if not isinstance(overrides, dict):
         raise ScriptError(
-            "%s: `%s` must map action names to icon paths"
-            % (rel(ICON_CONFIG_FILE), ACTIONS_SECTION)
+            f"{rel(ICON_CONFIG_FILE)}: `{ACTIONS_SECTION}` must map action names to icon paths"
         )
     known = set(a for icon in meta for a in icon.actions)
     action_icons = []
@@ -402,40 +364,36 @@ def build_icon_meta(icon_config):
         action, path = str(action), str(path)
         if path not in icon_config[ICONS_SECTION]:
             raise ScriptError(
-                "%s: %s.%s: %r is not an icon path in `%s`"
-                % (rel(ICON_CONFIG_FILE), ACTIONS_SECTION, action, path, ICONS_SECTION)
+                f"{rel(ICON_CONFIG_FILE)}: {ACTIONS_SECTION}.{action}: {path!r} is not an icon path in `{ICONS_SECTION}`"
             )
         if action not in known:  # e.g. another plugin's: still set, if it exists
             print(
-                "warning: %s: %s.%s: no such action in %s"
-                % (rel(ICON_CONFIG_FILE), ACTIONS_SECTION, action, rel(ICON_META_FILE))
+                f"warning: {rel(ICON_CONFIG_FILE)}: {ACTIONS_SECTION}.{action}: no such action in {rel(ICON_META_FILE)}"
             )
         action_icons.append((action, path))
 
     lines = [
         '"""Icons the plugin maps by action.',
         "",
-        "Generated by scripts/build-icons.py from %s and %s -- do not edit."
-        % (rel(ICON_META_FILE), rel(ICON_CONFIG_FILE)),
+        f"Generated by scripts/build-icons.py from {rel(ICON_META_FILE)} and {rel(ICON_CONFIG_FILE)} -- do not edit.",
         '"""',
         "",
         "# Icons IDA loads without a name: (path, actions showing it)",
         "UNNAMED_ICONS: list[tuple[str, tuple[str, ...]]] = [",
     ]
-    lines += ["    (%r, %r)," % item for item in unnamed]
+    lines += [f"    ({path!r}, {actions!r})," for path, actions in unnamed]
     lines += [
         "]",
         "",
-        "# Overrides (config `%s`): action -> path, whatever icon it shows"
-        % ACTIONS_SECTION,
+        f"# Overrides (config `{ACTIONS_SECTION}`): action -> path, whatever icon it shows",
         "ACTION_ICONS: dict[str, str] = {",
     ]
-    lines += ["    %r: %r," % item for item in action_icons]
+    lines += [f"    {action!r}: {path!r}," for action, path in action_icons]
     lines.append("}")
     ICON_META_GEN.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(
-        "wrote %s (%d unnamed icons, %d action overrides)"
-        % (rel(ICON_META_GEN), len(unnamed), len(action_icons))
+        f"wrote {rel(ICON_META_GEN)} ({len(unnamed)} unnamed icons, "
+        f"{len(action_icons)} action overrides)"
     )
 
 
