@@ -1,7 +1,7 @@
 """
 Build the theme's icons into dist.
 
-    uv run scripts/build-icons.py    -> dist/catppuccin-ida/themes/catppuccin/icons/
+    uv run scripts/build-icons.py    -> dist/catppuccin-ida/theme/icons/
                                         .cache/ida_codicon.html
 
 Colours come from the config file (common.paths.CONFIG_FILE).
@@ -12,7 +12,7 @@ Colours come from the config file (common.paths.CONFIG_FILE).
 - Check box / radio / menu marks: checkbox-checked, checkbox-indeterminate,
   radio-checked, menu-checked and menu-selected.svg, coloured by
   icon-colors.indicators, used by src/css/icons_indicator.css.
-- IDA's icons: themes/catppuccin/<path> for every entry of the icon config's
+- IDA's icons: theme/<path> (IDA's themes/catppuccin/<path>) for every entry of the icon config's
   `icons` section (common.paths.ICON_CONFIG_FILE), keyed by the path in
   src/ida/icon_meta.yaml (from dump-icons); the plugin sets them on IDA's
   actions. Each is a codicon in a colour, optionally with a modifier badge

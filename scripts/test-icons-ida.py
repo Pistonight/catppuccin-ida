@@ -6,7 +6,7 @@ Preview IDA's action icons, original against themed.
 Reads only:
 - src/ida/icon_meta.yaml (dump-icons): every icon, its path, its actions;
 - .cache/ida-icon-dump/svg/<path> (dump-icons): IDA's originals;
-- dist/catppuccin-ida/themes/catppuccin/<path> (the build): the theme's, plus
+- dist/catppuccin-ida/theme/<path> (the build): the theme's, plus
   its extra/ icons (no IDA original; shown in their own section).
 
 One tile per icon, grouped by folder, showing its actions. A toggle at the

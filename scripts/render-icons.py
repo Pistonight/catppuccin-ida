@@ -18,7 +18,7 @@ from common.render import find_svgs, write_page
 
 def main():
     if len(sys.argv) != 2:
-        raise ScriptError("usage: ./x render-icons <folder>")
+        raise ScriptError("usage: uv run scripts/render-icons.py <folder>")
     folder = Path(sys.argv[1]).resolve()
     if not folder.is_dir():
         raise ScriptError(f"{folder} is not a folder")

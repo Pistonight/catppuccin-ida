@@ -21,13 +21,12 @@ IDA 9.4 with IDAPython
 ## Installation
 
 To install the out-of-box plugin package with prebuilt icons and predefined colors:
-- Download from GitHub release and extract the archive.
-- Copy `plugins/catppuccin/` to the plugins directory (`%APPDATA\Hex-Rays\IDA Pro\plugins`).
-- Copy `themes/catppuccin/` to the themes directory (`%APPDATA\Hex-Rays\IDA Pro\themes`).
+- Download the zip from the GitHub release and install it with
+  `hcli plugin install catppuccin-ida-v<version>.zip`, or extract it into
+  the plugins directory as `catppuccin\` (`%APPDATA%\Hex-Rays\IDA Pro\plugins\catppuccin\`).
+- Restart IDA to load the plugin. The plugin will automatically extract
+  the themes to the themes directory. (`%APPDATA%\Hex-Rays\IDA Pro\themes\catppuccin\` on Windows).
 - Select `Options` > `Colors...` and change the theme to `catppuccin`.
-- Restart IDA so the plugin loads, to patch more colors in the UI. The
-  toolbar and menu icons also come from the plugin: without it, IDA's own
-  icons show.
 
 If you want to customize, you have to clone the repo, change the config,
 and build the plugin yourself.

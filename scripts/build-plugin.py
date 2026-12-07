@@ -1,11 +1,12 @@
 """
 Copy the plugin sources in src/ into the IDA build.
 
-    ./x build-plugin    -> dist/catppuccin-ida/plugins/catppuccin/
+    uv run scripts/build-plugin.py    -> dist/catppuccin-ida/
 
-Copies the entry points (catppuccin_ida.py, catppuccin_ida_gui.py) and the
-common/ and ida/ packages as they are, and writes ida-plugin.json with the
-version from VERSION. IDA puts the plugin folder on sys.path, so src/ modules
+Copies the entry point (catppuccin_ida_main.py) and the catppuccin_common/
+and catppuccin_ida/ packages as they are, and writes ida-plugin.json with
+the version from VERSION. The folder is the plugin as IDA's
+plugins/<name>/ holds it, next to theme/ (build-css, build-icons). IDA puts the plugin folder on sys.path, so src/ modules
 import each other absolutely (`from ida.chrome import Chrome`, `from
 common.perf import perf`), never relatively.
 
@@ -28,7 +29,7 @@ def build_plugin():
 
 
 def build_plugin_ida():
-    plugin_dist_dir = DIST_IDA / "plugins" / "catppuccin"
+    plugin_dist_dir = DIST_IDA
     plugin_dist_dir.mkdir(parents=True, exist_ok=True)
 
     entry = "catppuccin_ida_main.py"

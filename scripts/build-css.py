@@ -1,7 +1,7 @@
 """
 Build the theme: generate the colour definitions and bundle the CSS.
 
-    uv run scripts/build-css.py    -> dist/catppuccin-ida/themes/catppuccin/theme.css
+    uv run scripts/build-css.py    -> dist/catppuccin-ida/theme/theme.css
                                       src/color_gen.py
 
 1. Definitions are generated from the config file (common.paths.CONFIG_FILE):

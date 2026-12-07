@@ -36,11 +36,12 @@ IDA_DUMP_SCRIPT = ROOT / "scripts" / "ida" / "dump_icons.py"
 # --------------------------------------------------------------------------
 # Build output, one folder per target under dist/
 
-# The IDA build; mirrors IDA's user directory
+# The IDA plugin: ida-plugin.json, the Python sources and the theme. Installed
+# as IDA's plugins/<name>/ (name from ida-plugin.json), by hcli or `task install`;
+# the plugin copies theme/ to IDA's themes/catppuccin/ when it loads.
 DIST_IDA = DIST / "catppuccin-ida"
-# DIST_IDA's contents, zipped (from package)
-DIST_IDA_ZIP = DIST / "catppuccin-ida.zip"
-DIST_THEME = DIST_IDA / "themes" / "catppuccin"
+# The theme, as IDA's themes/catppuccin/ will hold it
+DIST_THEME = DIST_IDA / "theme"
 THEME_CSS = DIST_THEME / "theme.css"
 ICONS_DIR = DIST_THEME / "icons"
 RENDER_ICONS_PAGE = DIST / "test_icons.html"

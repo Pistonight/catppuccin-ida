@@ -7,7 +7,7 @@ import yaml
 from common.errors import ScriptError
 from common.paths import ICON_META_FILE, rel
 
-HINT = " (run ./x dump-icons)"
+HINT = " (run uv run scripts/dump-icons.py)"
 
 
 class Icon(NamedTuple):

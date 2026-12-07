@@ -11,6 +11,7 @@ Within the file, values refer to other entries without the ctp- prefix
 definitions, never to other roles.
 """
 
+import json
 import re
 
 import yaml
@@ -32,6 +33,13 @@ DEFAULT_TINT_BASE = "c-base"
 
 def load_version() -> str:
     return (ROOT / "VERSION").read_text().strip()
+
+
+def load_plugin_name() -> str:
+    """The plugin's name in ida-plugin.json: its folder under IDA's plugins/
+    (hcli installs it there by this name)."""
+    manifest = json.loads((ROOT / "ida-plugin.json").read_text(encoding="utf-8"))  # pyright: ignore[reportAny]
+    return str(manifest["plugin"]["name"])  # pyright: ignore[reportAny]
 
 
 def _fail(msg):
