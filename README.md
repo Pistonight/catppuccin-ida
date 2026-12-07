@@ -2,8 +2,9 @@
 
 ![slop](https://img.shields.io/badge/slop-90%25-blue)
 
-My Custom Catppuccin Theme for IDA, matching
-[my Nvim syntax coloring scheme](https://github.com/Pistonite/shaft/blob/main/packages/registry/src/packages/nvim/config/lua/config/theme.lua).
+![Example screenshot](./screenshot_.png)
+
+My Custom Catppuccin Theme for IDA.
 
 - Applies basic coloring using CSS.
 - Hooks into the decompiler highlighting to override stuff,
@@ -20,13 +21,19 @@ IDA 9.4 with IDAPython
 
 ## Installation
 
+**Note: The plugin has a build step to generate all the colors and icons, so the source tree
+cannot be used directly for installation!**
+
 To install the out-of-box plugin package with prebuilt icons and predefined colors:
 - Download the zip from the GitHub release and install it with
   `hcli plugin install catppuccin-ida-v<version>.zip`, or extract it into
   the plugins directory as `catppuccin\` (`%APPDATA%\Hex-Rays\IDA Pro\plugins\catppuccin\`).
 - Restart IDA to load the plugin. The plugin will automatically extract
-  the themes to the themes directory. (`%APPDATA%\Hex-Rays\IDA Pro\themes\catppuccin\` on Windows).
+  the themes to the themes directory. (`%APPDATA%\Hex-Rays\IDA Pro\themes\catppuccin` on Windows).
+  Note if you already have a theme named `catppuccin`, it will be overwritten.
 - Select `Options` > `Colors...` and change the theme to `catppuccin`.
+- Restart IDA again to load the theme (since the retagger is only active if the theme
+  is selected)
 
 If you want to customize, you have to clone the repo, change the config,
 and build the plugin yourself.
@@ -40,7 +47,7 @@ Requires:
 
 Setup:
 ```shell
-task install setup-ida
+task setup-ida
 ```
 The script detects IDA installations automatically, if not detected it will prompt you.
 

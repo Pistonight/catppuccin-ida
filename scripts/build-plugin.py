@@ -6,11 +6,12 @@ Copy the plugin sources in src/ into the IDA build.
 Copies the entry point (catppuccin_ida_main.py) and the catppuccin_common/
 and catppuccin_ida/ packages as they are, and writes ida-plugin.json with
 the version from VERSION. The folder is the plugin as IDA's
-plugins/<name>/ holds it, next to theme/ (build-css, build-icons). IDA puts the plugin folder on sys.path, so src/ modules
-import each other absolutely (`from ida.chrome import Chrome`, `from
-common.perf import perf`), never relatively.
+plugins/<name>/ holds it, next to theme/ (build-css, build-icons). The
+plugin's copy_theme.py reads this version to know when the installed theme
+is out of date.
 
-(The theme CSS is built by scripts/build-css.py.)
+IDA puts the plugin folder on sys.path, so src/ modules import each other
+absolutely (`from catppuccin_ida.chrome import Chrome`), never relatively.
 """
 
 import json

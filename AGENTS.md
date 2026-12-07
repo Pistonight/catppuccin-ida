@@ -67,6 +67,7 @@ src/
     color_gen.py         GENERATED (gitignored) colours for the plugin, from `python-colors`
   ida/                   IDA plugin modules (`src/ida/chrome.py` is `ida.chrome`)
     hexrays.py           re-tags Hex-Rays pseudocode (see "Pseudocode")
+    copy_theme.py        copies the shipped theme/ to IDA's themes/catppuccin/ (see "Plugin")
     chrome.py            Windows title bars, nav band arrows
     chrome_icon_resources.py  IconResources: IDA's icon resources by path, the theme's versions
     chrome_action_icons.py    ActionIcons: toolbar/menu icons, set on the actions
@@ -248,6 +249,17 @@ entry points as top-level modules (not a package):
 The plugin is `PLUGIN_FIX` (loads at IDA startup) and does nothing unless
 the catppuccin theme is active (detected from the theme's icon paths in the
 app style sheet).
+
+Theme install: the plugin ships the theme as `theme/` next to
+`ida-plugin.json` (hcli only installs the plugin folder). On every start,
+before the active-theme check, `catppuccin_ida/copy_theme.py` copies it to
+`<user dir>/themes/catppuccin/` (`ida_diskio.get_user_idadir()`: `$IDAUSR`'s
+first entry, else `%APPDATA%\Hex-Rays\IDA Pro` or `~/.idapro`) unless the
+installed copy is from the same plugin version: the copy writes
+`.catppuccin-theme-version` (the `version` in the plugin's `ida-plugin.json`)
+into it, and a different version means copy again. The copy is staged next to the old theme and
+swapped in by renaming, so a failure keeps the old one. IDA loads the theme
+before plugins, so a new or updated theme shows after a restart.
 
 Pseudocode: Hex-Rays reuses colour tags (keywords and numbers share one,
 members and operators share one, function names and globals share one, a

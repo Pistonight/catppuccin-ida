@@ -5,6 +5,7 @@ import ida_kernwin
 
 from catppuccin_common.perf import Perf
 from catppuccin_ida.chrome import Chrome, theme_dir
+from catppuccin_ida.copy_theme import CopyResult, copy_theme, installed_theme_dir
 from catppuccin_ida.hexrays import Retagger
 
 PERF = Perf(__name__).enable()
@@ -40,7 +41,15 @@ class Catppuccin(ida_idaapi.plugin_t):
     ui_hooks: _UiHooks | None = None
 
     def init(self):
+        # Before the theme check: a theme copied now shows after a restart
+        copied = copy_theme()
         directory = theme_dir()
+        if copied == CopyResult.INSTALLED:
+            print(
+                f"catppuccin: installed the theme to {installed_theme_dir()}; select `catppuccin` in Options > Colors..., then restart IDA"
+            )
+        elif copied == CopyResult.UPDATED and directory is not None:
+            print("catppuccin: the theme was updated; restart IDA to see the changes")
         if directory is None:
             return ida_idaapi.PLUGIN_SKIP
         with PERF.measure("init: chrome", report=True):

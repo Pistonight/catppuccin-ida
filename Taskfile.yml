@@ -1,7 +1,7 @@
 version: '3'
 
 tasks:
-  install:
+  setup:
     desc: Install dependencies
     cmds:
       - silent: true
@@ -16,8 +16,9 @@ tasks:
           uv sync
 
   setup-ida:
-    desc: Setup IDA Path for local development
+    desc: Setup for local development for IDA
     cmds:
+      - task: setup
       - uv run scripts/setup_ida.py
 
   build:

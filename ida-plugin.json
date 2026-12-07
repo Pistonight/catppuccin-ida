@@ -12,6 +12,16 @@
             "email": "pistonknight@outlook.com"
         } ],
         "description": "Catppuccin theme",
+        "categories": [ "ui-ux-and-visualization" ],
+        "keywords": [
+            "theme",
+            "catppuccin",
+            "color-scheme",
+            "dark-theme",
+            "icons",
+            "syntax-highlighting",
+            "pseudocode"
+        ],
         "idaVersions": ">=9.4",
         "license": "MIT",
         "requiresPython": ">=3.14"
